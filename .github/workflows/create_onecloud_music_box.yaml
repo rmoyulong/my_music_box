@@ -218,8 +218,8 @@ jobs:
           fi
 
           # 1. 放入 qemu-arm-static（armhf 必须用静态版）
-          sudo cp /usr/libexec/qemu-binfmt/arm-binfmt-P /mnt/armbian_root/usr/bin/qemu-arm-static
-          ls -l /usr/libexec/qemu-binfmt/arm-binfmt-P || { echo "错误：未找到 arm-binfmt-P"; exit 1; }
+          sudo cp /usr/bin/qemu-arm-static /mnt/armbian_root/usr/bin/qemu-arm-static
+          ls -l /usr/bin/qemu-arm-static || { echo "错误：未找到 qemu-arm-static"; exit 1; }
           sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
 
           # 2. 挂载必要的伪文件系统
@@ -316,8 +316,8 @@ jobs:
           sudo cp /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
 
           #放入 qemu-arm-static（armhf 必须用静态版）
-          sudo cp /usr/libexec/qemu-binfmt/arm-binfmt-P /mnt/armbian_root/usr/bin/qemu-arm-static
-          ls -l /usr/libexec/qemu-binfmt/arm-binfmt-P || { echo "错误：未找到 arm-binfmt-P"; exit 1; }
+          sudo cp /usr/bin/qemu-arm-static /mnt/armbian_root/usr/bin/qemu-arm-static
+          ls -l /usr/bin/qemu-arm-static || { echo "错误：未找到 qemu-arm-static"; exit 1; }
           sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
           
           sudo mount -t proc /proc /mnt/armbian_root/proc
