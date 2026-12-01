@@ -186,7 +186,7 @@ jobs:
           done
           
       - name: 以armbian基础版本设置LMS、预装自编译高版本Squeezelite
-        if: matrix.DTB_NAME != "default"
+        if: matrix.DTB_NAME != 'default'
         run: |
           set -e
           cd work_img
@@ -313,7 +313,7 @@ jobs:
           done
 
       - name: 仅安装Debian服务器使用的软件
-        if: matrix.DTB_NAME == "default"
+        if: matrix.DTB_NAME == 'default'
         run: |
           set -e
           cd work_img
@@ -415,7 +415,7 @@ jobs:
           done
           
       - name: 修改boot分区的extlinux/extlinux.conf和uEnv.txt配置
-        if: matrix.DTB_NAME != "default"
+        if: matrix.DTB_NAME != 'default'
         run: |
           set -e
           cd work_img
