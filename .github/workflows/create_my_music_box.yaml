@@ -100,7 +100,7 @@ jobs:
               | jq -r '.[] 
                 | select(.tag_name | test("trixie"; "i")) 
                 | .assets[] 
-                | select(.name | test("Armbian_.*_amlogic_{{ matrix.IMAGE_URL_NAME }}_.*\\.img\\.gz$")) 
+                | select(.name | test("Armbian_.*_amlogic_${{ matrix.IMAGE_URL_NAME }}_.*\\.img\\.gz$")) 
                 | .browser_download_url' \
               | head -n 1)
 
