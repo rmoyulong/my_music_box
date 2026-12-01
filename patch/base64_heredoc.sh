@@ -157,7 +157,7 @@ EOF
 #设置squeezelite的配置 /etc/default/squeezelite   #/lib/aarch64-linux-gnu/libc.so.6
 read -r -d '' list_src_squeezelite <<'EOF' || true
             SL_NAME="Squeezelite"
-            SL_SOUNDCARD="hw:${{ env.sound_cards }},0"
+            SL_SOUNDCARD="hw:${sound_cards},0"
             SB_EXTRA_ARGS="-D dop -p 85 -b 2048:4096"
 EOF
 
@@ -170,7 +170,7 @@ Wants=network-online.target
 
 [Service]
 ExecStart=
-ExecStart=/usr/local/bin/squeezelite -o hw:${{ env.sound_cards }},0 -D dop -p 85 -b 2048:4096 -n Squeezelite
+ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 -D dop -p 85 -b 2048:4096 -n Squeezelite
 
 [Install]
 WantedBy=multi-user.target
@@ -192,7 +192,7 @@ read -r -d '' list_src_extlinux <<'EOF' || true
 LABEL Armbian
   LINUX /${KERNEL_FILE}
   INITRD /${INITRD_FILE}
-  FDT /dtb/amlogic/${{ env.DTB_NAME }}
+  FDT /dtb/amlogic/${DTB_NAME}
   append root=UUID=${ROOT_UUID} rootflags=data=writeback rw rootwait rootfstype=ext4 console=ttyAML0,115200n8 console=tty0 no_console_suspend consoleblank=0 fsck.fix=yes fsck.repair=yes net.ifnames=0 max_loop=128 loglevel=1 voutmode=hdmi disablehpd=false overscan=100 sdrmode=auto video=HDMI-A-1:1920x1080@60e plymouth.enable=0
 EOF
 
@@ -201,7 +201,7 @@ read -r -d '' list_src_extlinux_my_box <<'EOF' || true
 label Armbian
     kernel /zImage
     initrd /uInitrd
-    fdt /dtb/amlogic/${{ env.DTB_NAME }}
+    fdt /dtb/amlogic/${DTB_NAME}
     append root=UUID=${ROOT_UUID} rootflags=data=writeback rw rootwait rootfstype=ext4 console=ttyAML0,115200n8 console=tty0 no_console_suspend consoleblank=0 fsck.fix=yes fsck.repair=yes net.ifnames=0 max_loop=128 loglevel=1 voutmode=hdmi disablehpd=false overscan=100 sdrmode=auto video=HDMI-A-1:1920x1080@60e plymouth.enable=0
 EOF
 
@@ -209,7 +209,7 @@ EOF
 read -r -d '' list_src_uEnv <<'EOF' || true
 LINUX=/zImage
 INITRD=/uInitrd
-FDT=/dtb/amlogic/${{ env.DTB_NAME }}
+FDT=/dtb/amlogic/${DTB_NAME}
 APPEND=root=UUID=${ROOT_UUID} rootflags=data=writeback rw rootwait rootfstype=ext4 console=ttyAML0,115200n8 console=tty0 no_console_suspend consoleblank=0 fsck.fix=yes fsck.repair=yes net.ifnames=0 max_loop=128 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory swapaccount=1 plymouth.enable=0
 EOF
 
@@ -274,10 +274,10 @@ if ! mountpoint -q /mnt/NAS; then
 fi
 
 # 音频设置（仅挂载成功后才执行）
-amixer -c ${{ env.sound_cards }} scontrols
-amixer -c ${{ env.sound_cards }} set Speaker 100%
-amixer -c ${{ env.sound_cards }} set PCM 100%
-amixer -c ${{ env.sound_cards }} set Master 100%
+amixer -c ${sound_cards} scontrols
+amixer -c ${sound_cards}  set Speaker 100%
+amixer -c ${sound_cards}  set PCM 100%
+amixer -c ${sound_cards}  set Master 100%
 alsactl store
 
 systemctl stop squeezelite.service
@@ -289,14 +289,14 @@ EOF
 
 #/etc/hostname
 read -r -d '' list_src_hostname  <<'EOF' || true
-${{ env.DEBIAN_NAME }}
+${DEBIAN_NAME}
 EOF
 
 #/etc/hostname
 read -r -d '' list_src_hosts  <<'EOF' || true
 127.0.0.1   localhost
-127.0.1.1   ${{ env.DEBIAN_NAME }}
-::1         localhost ${{ env.DEBIAN_NAME }} ip6-localhost ip6-loopback
+127.0.1.1   ${DEBIAN_NAME}
+::1         localhost ${DEBIAN_NAME} ip6-localhost ip6-loopback
 fe00::0     ip6-localnet
 ff00::0     ip6-mcastprefix
 ff02::1     ip6-allnodes

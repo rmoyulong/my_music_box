@@ -88,10 +88,10 @@ export DEBIAN_FRONTEND=noninteractive
     mkdir -p /etc/systemd/system
     base64_heredoc list_src_resize_once | base64 -d | tee /etc/systemd/system/resize-once.service > /dev/null
     base64_heredoc list_src_resize_sh noecho | base64 -d | tee /etc/resize.sh > /dev/null
-    echo "amixer -c ${{ env.sound_cards }} scontrols" >> /etc/resize.sh
-    echo "amixer -c ${{ env.sound_cards }} set Speaker 100%" >> /etc/resize.sh
-    echo "amixer -c ${{ env.sound_cards }} set PCM 100%" >> /etc/resize.sh
-    echo "amixer -c ${{ env.sound_cards }} set Master 100%" >> /etc/resize.sh
+    echo "amixer -c ${sound_cards} scontrols" >> /etc/resize.sh
+    echo "amixer -c ${sound_cards} set Speaker 100%" >> /etc/resize.sh
+    echo "amixer -c ${sound_cards} set PCM 100%" >> /etc/resize.sh
+    echo "amixer -c ${sound_cards} set Master 100%" >> /etc/resize.sh
 	echo "alsactl store" >> /etc/resize.sh	
     chmod +x /etc/resize.sh
 	
