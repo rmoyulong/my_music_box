@@ -192,11 +192,13 @@ jobs:
           
           #/etc/resize.sh
           base64_heredoc list_src_resize_sh noecho | base64 -d | tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
-          echo "amixer -c ${sound_cards} scontrols" >> /mnt/armbian_root/tmp/patch/resize.sh
-          echo "amixer -c ${sound_cards} set Speaker 100%" >> /mnt/armbian_root/tmp/patch/resize.sh
-          echo "amixer -c ${sound_cards} set PCM 100%" >> /mnt/armbian_root/tmp/patch/resize.sh
-          echo "amixer -c ${sound_cards} set Master 100%" >> /mnt/armbian_root/tmp/patch/resize.sh
-          echo "alsactl store" >> /etc/resize.sh
+          echo "amixer -c ${sound_cards} scontrols" > /mnt/armbian_root/tmp/patch/temp.sh
+          echo "amixer -c ${sound_cards} set Speaker 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
+          echo "amixer -c ${sound_cards} set PCM 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
+          echo "amixer -c ${sound_cards} set Master 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
+          echo "alsactl store" >> /mnt/armbian_root/tmp/patch/temp.sh
+          cat /mnt/armbian_root/tmp/patch/temp.sh >> /mnt/armbian_root/tmp/patch/resize.sh
+          
           ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---结束########################          
 
           if [ -L /mnt/armbian_root/etc/resolv.conf ]; then
