@@ -173,16 +173,31 @@ jobs:
           sudo mkdir -p /mnt/armbian_root/tmp/patch
           sudo cp -a "${{ github.workspace }}/patch/." /mnt/armbian_root/tmp/patch/
           
-          echo "# <file system>      <mount point>  <type>  <options>            <dump> <pass>" > /mnt/armbian_root/tmp/patch/fstab
-          echo "UUID=${CURRENT_ROOTFS_UUID}   /    ext4   defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1" >> /mnt/armbian_root/tmp/patch/fstab
-          echo "LABEL=BOOT   /boot    vfat     defaults                                  0       2" >> /mnt/armbian_root/tmp/patch/fstab
-          echo "tmpfs           /tmp            tmpfs   defaults,nosuid                  0       0" >> /mnt/armbian_root/tmp/patch/fstab
-          echo "proc         /proc          proc    defaults                             0       0" >> /mnt/armbian_root/tmp/patch/fstab
-          echo "sysfs        /sys           sysfs   defaults                             0       0" >> /mnt/armbian_root/tmp/patch/fstab
-          echo "evtmpfs      /dev           devtmpfs defaults                            0       0" >> /mnt/armbian_root/tmp/patch/fstab
-          echo "192.168.31.60:/mnt/music/music   /mnt/NAS  nfs nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.mount-timeout=15 0      0" >> /mnt/armbian_root/tmp/patch/fstab
+          ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---开始########################
+          #base64_heredoc中的变量要在source前赋值#####
+          sound_cards=${{ matrix.sound_cards }}
+          DTB_NAME=${{ matrix.DTB_NAME }}
+          DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}         
+          #heredoc 引用函数 base64_heredoc
+          source ${{ github.workspace }}/patch/base64_heredoc.sh
           
+          #/etc/fstab
+          base64_heredoc list_src_fstab | base64 -d | tee /mnt/armbian_root/tmp/patch/fstab > /dev/null
           cat /mnt/armbian_root/tmp/patch/fstab
+          
+          #/etc/hostname
+          base64_heredoc list_src_hostname | base64 -d | tee /mnt/armbian_root/tmp/patch/hostname > /dev/null
+          #/etc/hosts
+          base64_heredoc list_src_hosts | base64 -d | tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
+          
+          #/etc/resize.sh
+          base64_heredoc list_src_resize_sh noecho | base64 -d | tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
+          echo "amixer -c ${sound_cards} scontrols" >> /mnt/armbian_root/tmp/patch/resize.sh
+          echo "amixer -c ${sound_cards} set Speaker 100%" >> /mnt/armbian_root/tmp/patch/resize.sh
+          echo "amixer -c ${sound_cards} set PCM 100%" >> /mnt/armbian_root/tmp/patch/resize.sh
+          echo "amixer -c ${sound_cards} set Master 100%" >> /mnt/armbian_root/tmp/patch/resize.sh
+          echo "alsactl store" >> /etc/resize.sh
+          ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---结束########################          
 
           if [ -L /mnt/armbian_root/etc/resolv.conf ]; then
             sudo mv /mnt/armbian_root/etc/resolv.conf /mnt/armbian_root/etc/resolv.conf.bak
@@ -203,10 +218,6 @@ jobs:
 
           # 3. 配置 DNS，否则 chroot 内 apt 无法解析域名
           sudo cp --dereference /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
-          
-          sound_cards=${{ matrix.sound_cards }}
-          DTB_NAME=${{ matrix.DTB_NAME }}
-          DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}
 
           # 第一轮 chroot：基础包 + 系统配置
           sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_1.sh
@@ -277,12 +288,16 @@ jobs:
           sudo mkdir -p /mnt/armbian_boot
           sudo mount "${LOOP_DEV}p1" /mnt/armbian_boot
 
-          KERNEL_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uImage|zImage|vmlinuz)' | head -n 1)
-          INITRD_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uInitrd|initrd)' | head -n 1)
+          #base64_heredoc中的变量要在source前赋值#####
           ROOT_UUID=$(sudo blkid -s UUID -o value "${LOOP_DEV}p2")
-
+          sound_cards=${{ matrix.sound_cards }}
+          DTB_NAME=${{ matrix.DTB_NAME }}
+          DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}         
+          #heredoc 引用函数 base64_heredoc
           source ${{ github.workspace }}/patch/base64_heredoc.sh
 
+          KERNEL_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uImage|zImage|vmlinuz)' | head -n 1)
+          INITRD_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uInitrd|initrd)' | head -n 1
           echo "检测到内核文件: $KERNEL_FILE, 内存盘文件: $INITRD_FILE, 根分区 UUID: $ROOT_UUID"
 
           sudo mkdir -p /mnt/armbian_boot/extlinux

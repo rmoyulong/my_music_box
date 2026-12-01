@@ -32,9 +32,6 @@ export DEBIAN_FRONTEND=noninteractive
 	dpkg -i ./golang/lms_arm.deb
 	apt-get --fix-broken install -y
 
-	cp /tmp/patch/fstab /etc/fstab
-	cat /etc/fstab
-
 	mkdir -p /usr/lib/systemd/system
 	base64_heredoc list_src_squeezelite_service | base64 -d | tee /usr/lib/systemd/system/squeezelite.service > /dev/null
 	systemctl enable squeezelite
@@ -64,6 +61,12 @@ export DEBIAN_FRONTEND=noninteractive
 	#cat /etc/mount_music.sh
 	
 	#/etc/hostname
-	base64_heredoc list_src_hostname | base64 -d | tee /etc/hostname > /dev/null
+	cp /tmp/patch/hostname /etc/hostname
+	cat /etc/hostname
+	
 	#/etc/hosts
-	base64_heredoc list_src_hosts | base64 -d | tee /etc/hosts > /dev/null	
+	cp /tmp/patch/hosts /etc/hosts
+	cat /etc/hosts
+
+	cp /tmp/patch/fstab /etc/fstab
+	cat /etc/fstab	
