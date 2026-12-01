@@ -32,8 +32,10 @@ export DEBIAN_FRONTEND=noninteractive
 	dpkg -i ./golang/lms_arm.deb
 	apt-get --fix-broken install -y
 
+	#设置自编高版本squeezelite的服务
 	mkdir -p /usr/lib/systemd/system
-	base64_heredoc list_src_squeezelite_service | base64 -d | tee /usr/lib/systemd/system/squeezelite.service > /dev/null
+	cp /tmp/patch/squeezelite.service /usr/lib/systemd/system/squeezelite.service
+	cat /usr/lib/systemd/system/squeezelite.service
 	systemctl enable squeezelite
 
 	# 关键修改：先确认服务文件存在再 enable

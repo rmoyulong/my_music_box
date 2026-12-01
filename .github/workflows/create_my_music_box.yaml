@@ -199,6 +199,9 @@ jobs:
           echo "alsactl store" >> /mnt/armbian_root/tmp/patch/temp.sh
           cat /mnt/armbian_root/tmp/patch/temp.sh >> /mnt/armbian_root/tmp/patch/resize.sh
           
+          #/usr/lib/systemd/system/squeezelite.service
+          base64_heredoc list_src_squeezelite_service | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/squeezelite.service > /dev/null
+          
           ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---结束########################          
 
           if [ -L /mnt/armbian_root/etc/resolv.conf ]; then
@@ -319,7 +322,7 @@ jobs:
           BUILD_DATE=$(date +%Y.%m.%d)
           OUT_NAME="Armbian_${BUILD_DATE}_${{ matrix.IMAGE_NAME }}.gz"
           echo "正在压缩生成最终镜像: $OUT_NAME..."
-          gzip -c armbian_${{ matrix.IMAGE_NAME }} > "../${OUT_NAME}"
+          gzip -c ${{ matrix.IMAGE_NAME }} > "../${OUT_NAME}"
           rm -f base_armbian.img.gz ${{ matrix.IMAGE_NAME }}
           cd ..
           ls -lh "${OUT_NAME}"
