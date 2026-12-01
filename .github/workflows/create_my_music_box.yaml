@@ -31,14 +31,6 @@ jobs:
             IMAGE_URL_NAME: "s905_trixie"
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
             DEBIAN_NAME: "Jingsu-Q5"
- 
-          # ---- 北京视讯Q5（s905l nand 1G+8） 个人音乐盒子定制 ----
-          - music_box_type: 北京视讯Q5（s905l nand 1G+8）
-            sound_cards: 1
-            DTB_NAME: "meson-gxl-s905x-p212.dtb"
-            IMAGE_URL_NAME: "s905x_trixie"
-            IMAGE_NAME: "Q5_s905x_trixie_p212_LMS.img"
-            DEBIAN_NAME: "Beijing-Q5"
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
           - music_box_type: 北京视讯Q7（s905l nand 1G+8）
