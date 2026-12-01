@@ -1,0 +1,348 @@
+name: 所有使用过的音乐盒子-纯个人收藏
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+    paths:
+      - '.github/workflows/create_my_music_box.yaml'
+
+permissions:
+  contents: write
+
+env:
+  GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+  CURRENT_ROOTFS_UUID: "none"
+  music_box_type: "none"
+  sound_cards: 1
+  DTB_NAME: "none"
+  TZ: Asia/Shanghai
+
+jobs:
+  music_box_build:
+    name: musicbox-${{ matrix.music_box_type }} 编译
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ---- 江苏视讯Q5 个人音乐盒子定制 ----
+          - music_box_type: 江苏视讯Q5（s905m nand 1G+8）
+            sound_cards: 1
+            DTB_NAME: "meson-gxbb-p201.dtb"
+            IMAGE_URL_NAME: "s905_trixie"
+            IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
+            DEBIAN_NAME: "Jingsu-Q5"
+ 
+          # ---- 北京视讯Q5（s905l nand 1G+8） 个人音乐盒子定制 ----
+          - music_box_type: 北京视讯Q5（s905l nand 1G+8）
+            sound_cards: 1
+            DTB_NAME: "meson-gxbb-p201.dtb"
+            IMAGE_URL_NAME: "s905_trixie"
+            IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
+            DEBIAN_NAME: "Beijing-Q5"
+            
+          # ---- 北京视讯Q7 个人音乐盒子定制 ----
+          - music_box_type: 北京视讯Q7（s905l nand 1G+8）
+            sound_cards: 1
+            DTB_NAME: "meson-gxl-s905x-p212.dtb"
+            IMAGE_URL_NAME: "s905lb-r3300l_trixie"
+            IMAGE_NAME: "Q7_s905L_trixie_p212_LMS.img"
+            DEBIAN_NAME: "Beijing-Q7"
+            
+          # ---- 斐讯N1 个人音乐盒子定制 ----
+          - music_box_type: 斐讯N1（s905D EMMC 2G+8）
+            sound_cards: 1
+            DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
+            IMAGE_URL_NAME: "s905d_trixie"
+            IMAGE_NAME: "N1_s905D_trixie_phicomm_LMS.img"
+            DEBIAN_NAME: "phicomm-N1"
+ 
+          # ----  章鱼瑆球 个人音乐盒子定制 ----
+          - music_box_type: 章鱼瑆球（s912 EMMC 2G+8）
+            sound_cards: 1
+            DTB_NAME: "meson-gxm-octopus-planet.dtb"
+            IMAGE_URL_NAME: "s912_trixie"
+            IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
+            DEBIAN_NAME: "Octopus-planet"
+
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 转为ENV变量
+        run: |
+          echo "music_box_type=${{ matrix.music_box_type }}" >> $GITHUB_ENV
+          echo "sound_cards=${{ matrix.sound_cards }}" >> $GITHUB_ENV
+          echo "DTB_NAME=${{ matrix.DTB_NAME }}" >> $GITHUB_ENV
+          echo "IMAGE_URL_NAME=${{ matrix.IMAGE_URL_NAME }}" >> $GITHUB_ENV
+          echo "IMAGE_NAME=${{ matrix.IMAGE_NAME }}" >> $GITHUB_ENV
+          echo "DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}" >> $GITHUB_ENV
+        
+      - name: 安装交叉编译链、QEMU 模拟器与镜像处理依赖
+        run: |
+            sudo apt-get update
+            sudo apt-get install -y \
+                git build-essential gcc-aarch64-linux-gnu \
+                bison flex libssl-dev device-tree-compiler \
+                python3 python3-dev swig bc u-boot-tools \
+                curl jq parted kpartx dosfstools e2fsprogs util-linux dos2unix \
+                qemu-user-binfmt
+                
+                grep interpreter /proc/sys/fs/binfmt_misc/qemu-aarch64 2>/dev/null
+
+      - name: 下载 Armbian S905X 基础镜像
+        run: |
+          set -e
+          mkdir -p work_img
+          cd work_img
+
+            #Fetch latest Armbian image URL from rmoyulong releases
+            IMG_URL=$(curl -sL "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2" \
+              | jq -r '.[] 
+                | select(.tag_name | test("trixie"; "i")) 
+                | .assets[] 
+                | select(.name | test("Armbian_.*_amlogic_{{ matrix.IMAGE_URL_NAME }}_.*\\.img\\.gz$")) 
+                | .browser_download_url' \
+              | head -n 1)
+
+          echo "匹配到的下载链接: $IMG_URL"
+
+          if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
+            echo "错误：未能获取到 Armbian 基础镜像下载链接！"
+            exit 1
+          fi
+
+          curl -L "$IMG_URL" -o base_armbian.img.gz
+          gunzip -c base_armbian.img.gz > ${{ matrix.IMAGE_NAME }}
+
+      - name: 注入 U-Boot、安装老armbian版本及配置低内存引导、预装 squeezelite
+        run: |
+          set -e
+          cd work_img
+
+          ############### 给 p2 扩容（增大到 600M）开始 ######################################
+          IMG=${{ matrix.IMAGE_NAME }}
+          GROW_MB=600          # 关键修改：从 200 提高到 600，确保 LMS 安装有足够空间
+          ALIGN_MB=20
+
+          P2_START_SECTOR=$(parted -ms "$IMG" unit s print | awk -F: '$1=="2"{gsub(/s/,"",$2); print $2}')
+          CURRENT_P2_MB=$(parted -ms "$IMG" unit MB print | awk -F: '$1=="2"{gsub(/MB/,"",$4); printf "%.0f", $4}')
+
+          if [ -z "$P2_START_SECTOR" ] || [ -z "$CURRENT_P2_MB" ]; then
+            echo "无法解析 P2 分区信息，请检查镜像分区表" >&2
+            exit 1
+          fi
+
+          ADD_MB=$((GROW_MB + ALIGN_MB))
+          TARGET_P2_MB=$((CURRENT_P2_MB + GROW_MB))
+
+          echo "P2 当前 ${CURRENT_P2_MB}MB，目标 ${TARGET_P2_MB}MB，文件追加 ${ADD_MB}MB..."
+
+          dd if=/dev/zero bs=1M count="$ADD_MB" status=none >> "$IMG"
+
+          sudo sgdisk -e "$IMG" >/dev/null 2>&1 || true
+
+          sudo parted -s "$IMG" rm 2
+          sudo parted -s "$IMG" unit s mkpart primary ext4 "${P2_START_SECTOR}s" 100%
+
+          echo "P2 已扩容到约 ${TARGET_P2_MB}MB"
+          ############### 给 p2 扩容结束 ######################################
+
+          #############################################
+          echo "正在关联循环设备并检查修复分区..."
+          LOOP_DEV=$(sudo losetup --find --show --partscan ${{ matrix.IMAGE_NAME }})
+          sudo partprobe "$LOOP_DEV" 2>/dev/null || true
+          sleep 1
+
+          CURRENT_ROOTFS_UUID=$(sudo blkid -s UUID -o value "${LOOP_DEV}p2")
+          echo "CURRENT_ROOTFS_UUID=$CURRENT_ROOTFS_UUID" >> $GITHUB_ENV
+
+          if [ ! -b "${LOOP_DEV}p2" ]; then
+            echo "未找到 ${LOOP_DEV}p2，分区扫描失败" >&2
+            sudo losetup -d "$LOOP_DEV"
+            exit 1
+          fi
+
+          echo "正在对 ROOT 分区 (${LOOP_DEV}p2) 执行 e2fsck 预校验与修复..."
+          sudo e2fsck -fy "${LOOP_DEV}p2" || rc=$?
+          if [ "${rc:-0}" -gt 2 ]; then
+            echo "e2fsck 返回 ${rc}，存在未修复错误" >&2
+            sudo losetup -d "$LOOP_DEV"
+            exit 1
+          fi
+
+          sudo tune2fs -O ^metadata_csum_seed "${LOOP_DEV}p2" 2>/dev/null || true
+          sudo e2fsck -fy "${LOOP_DEV}p2" || rc=$?
+          if [ "${rc:-0}" -gt 2 ]; then
+            echo "e2fsck 第二次返回 ${rc}，存在未修复错误" >&2
+            sudo losetup -d "$LOOP_DEV"
+            exit 1
+          fi
+
+          echo "分区大小: $(sudo blockdev --getsize64 "${LOOP_DEV}p2") bytes"
+          sudo resize2fs "${LOOP_DEV}p2"
+
+          sync
+
+          # ================= 挂载 ROOT 分区并安装软件 =================
+          echo "正在挂载 ROOT 分区并通过 QEMU chroot 预装 squeezelite..."
+          sudo mkdir -p /mnt/armbian_root
+
+          sudo mount "${LOOP_DEV}p2" /mnt/armbian_root
+          sudo mkdir -p /mnt/armbian_root/tmp/patch
+          sudo cp -a "${{ github.workspace }}/patch/." /mnt/armbian_root/tmp/patch/
+          
+          echo "# <file system>      <mount point>  <type>  <options>            <dump> <pass>" > /mnt/armbian_root/tmp/patch/fstab
+          echo "UUID=${{ env.CURRENT_ROOTFS_UUID }}   /    ext4   defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "LABEL=BOOT   /boot    vfat     defaults                                  0       2" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "tmpfs           /tmp            tmpfs   defaults,nosuid                  0       0" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "proc         /proc          proc    defaults                             0       0" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "sysfs        /sys           sysfs   defaults                             0       0" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "evtmpfs      /dev           devtmpfs defaults                            0       0" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "192.168.31.60:/mnt/music/music   /mnt/NAS  nfs nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.mount-timeout=15 0      0" >> /mnt/armbian_root/tmp/patch/fstab
+          
+          cat /mnt/armbian_root/tmp/patch/fstab
+
+          if [ -L /mnt/armbian_root/etc/resolv.conf ]; then
+            sudo mv /mnt/armbian_root/etc/resolv.conf /mnt/armbian_root/etc/resolv.conf.bak
+          elif [ -f /mnt/armbian_root/etc/resolv.conf ]; then
+            sudo cp -a /mnt/armbian_root/etc/resolv.conf /mnt/armbian_root/etc/resolv.conf.bak
+          fi
+          
+          #1. 确保 qemu 静态二进制已放入 chroot
+          # 注意：必须用 qemu-aarch64-static（静态版），不能用动态版
+          sudo cp /usr/bin/qemu-aarch64 /mnt/armbian_root/usr/bin/qemu-aarch64
+          sudo chmod +x /mnt/armbian_root/usr/bin/qemu-aarch64
+
+          # 2. 挂载必要的伪文件系统
+          sudo mount -t proc proc /mnt/armbian_root/proc
+          sudo mount -t sysfs sysfs /mnt/armbian_root/sys
+          sudo mount -o bind /dev /mnt/armbian_root/dev
+          sudo mount -o bind /dev/pts /mnt/armbian_root/dev/pts
+
+          # 3. 配置 DNS，否则 chroot 内 apt 无法解析域名
+          sudo cp --dereference /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
+
+          # 第一轮 chroot：基础包 + 系统配置
+          sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_1.sh
+          sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_run_1.sh
+
+          # 第二轮 chroot：安装 LMS
+          echo "准备安装LMS服务器软件..."
+          sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_2.sh
+          sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_run_2.sh
+          
+          # 第三轮 chroot：高版本 squeezelite
+          echo "准备编译高版本 squeezelite..."
+          sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_3.sh
+          sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_run_3.sh
+
+          # =====================================================================
+          # 收尾
+          # =====================================================================
+          echo "正在清理 chroot 环境..."
+          sudo sync
+          sleep 2
+
+          echo "=== 验证镜像根分区内的 squeezelite ==="
+          ls -lh /mnt/armbian_root/usr/local/bin/squeezelite || { echo "错误：镜像内未找到 squeezelite"; exit 1; }
+          file /mnt/armbian_root/usr/local/bin/squeezelite | grep -q "ARM aarch64" || { echo "错误：镜像内的 squeezelite 架构不对"; exit 1; }
+          echo "=== 镜像内 squeezelite 验证通过 ==="
+
+          sudo umount /mnt/armbian_root/dev/pts 2>/dev/null || sudo umount -lf /mnt/armbian_root/dev/pts
+          sudo umount /mnt/armbian_root/dev      2>/dev/null || sudo umount -lf /mnt/armbian_root/dev
+          sudo umount /mnt/armbian_root/sys      2>/dev/null || sudo umount -lf /mnt/armbian_root/sys
+          sudo umount /mnt/armbian_root/proc     2>/dev/null || sudo umount -lf /mnt/armbian_root/proc
+
+          sudo rm -f /mnt/armbian_root/usr/bin/qemu-aarch64
+          sudo rm -f /mnt/armbian_root/etc/resolv.conf
+          if [ -e /mnt/armbian_root/etc/resolv.conf.bak ] || [ -L /mnt/armbian_root/etc/resolv.conf.bak ]; then
+            sudo mv /mnt/armbian_root/etc/resolv.conf.bak /mnt/armbian_root/etc/resolv.conf
+          fi
+          sudo rm -rf /mnt/armbian_root/tmp/patch
+
+          sudo sync
+          sleep 2
+
+          sudo mount -o remount,ro /mnt/armbian_root || true
+          sleep 1
+          sudo umount /mnt/armbian_root
+          sleep 2
+
+          echo "正在对 ROOT 分区做最终 e2fsck 修复..."
+          rc=0
+          sudo e2fsck -fy "${LOOP_DEV}p2" || rc=$?
+          if [ "${rc:-0}" -gt 2 ]; then
+            echo "最终 e2fsck 返回 ${rc}，文件系统仍有错" >&2
+            sudo losetup -d "$LOOP_DEV"
+            exit 1
+          fi
+
+          for ld in $(sudo losetup -j ${{ matrix.IMAGE_NAME }} | cut -d: -f1); do
+            sudo losetup -d "$ld" || true
+          done
+
+          #================================================================
+          echo "正在关联循环设备并修改 boot 分区..."
+          LOOP_DEV=$(sudo losetup --find --show --partscan ${{ matrix.IMAGE_NAME }})
+          sudo partprobe "$LOOP_DEV" 2>/dev/null || true
+          sleep 1
+
+          echo "正在挂载 BOOT 分区..."
+          sudo mkdir -p /mnt/armbian_boot
+          sudo mount "${LOOP_DEV}p1" /mnt/armbian_boot
+
+          KERNEL_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uImage|zImage|vmlinuz)' | head -n 1)
+          INITRD_FILE=$(ls /mnt/armbian_boot/ | grep -E '^(uInitrd|initrd)' | head -n 1)
+          ROOT_UUID=$(sudo blkid -s UUID -o value "${LOOP_DEV}p2")
+
+          source ${{ github.workspace }}/patch/base64_heredoc.sh
+
+          echo "检测到内核文件: $KERNEL_FILE, 内存盘文件: $INITRD_FILE, 根分区 UUID: $ROOT_UUID"
+
+          sudo mkdir -p /mnt/armbian_boot/extlinux
+          base64_heredoc list_src_extlinux_my_box raw | base64 -d | sudo tee /mnt/armbian_boot/extlinux/extlinux.conf > /dev/null
+          base64_heredoc list_src_uEnv | base64 -d | sudo tee /mnt/armbian_boot/uEnv.txt > /dev/null
+          sync          
+
+          echo "生成的 extlinux.conf 内容如下："
+          sudo cat /mnt/armbian_boot/extlinux/extlinux.conf
+          echo "生成的 uEnv.txt 内容如下："
+          sudo cat /mnt/armbian_boot/uEnv.txt          
+
+          sudo sync
+          sudo umount /mnt/armbian_boot
+          sudo losetup -d "${LOOP_DEV}"
+
+          BUILD_DATE=$(date +%Y.%m.%d)
+          OUT_NAME="Armbian_${BUILD_DATE}_${{ matrix.IMAGE_NAME }}.gz"
+          echo "正在压缩生成最终镜像: $OUT_NAME..."
+          gzip -c armbian_${{ matrix.IMAGE_NAME }} > "../${OUT_NAME}"
+          rm -f base_armbian.img.gz ${{ matrix.IMAGE_NAME }}
+          cd ..
+          ls -lh "${OUT_NAME}"
+
+      - name: 发布构建产物至 ${{ matrix.DEBIAN_NAME }} 标签
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ matrix.DEBIAN_NAME }} 
+          name: Armbian ${{ matrix.DEBIAN_NAME }} - ${{ matrix.music_box_type }}音乐服务器
+          body: |
+            ### 登录说明
+            用户名: root
+            口令：  1234
+            
+            ### 卡刷说明 (Debian/Linux)
+            ```bash
+            zcat Armbian_*.img.gz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
+            ```
+            ### Windows 卡刷说明
+            使用Rufus写盘
+            
+          files: |
+            *.img.gz
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
