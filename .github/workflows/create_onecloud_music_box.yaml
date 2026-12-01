@@ -6,7 +6,10 @@ on:
     branches: [ master, main ]
     paths:
       - '.github/workflows/create_onecloud_music_box.yaml'
-      - "patch/**"
+      - "patch/chroot_run_server_armhf_1.sh
+      - "patch/chroot_run_1.sh"
+      - "patch/chroot_run_2.sh"
+      - "patch/chroot_run_3.sh""
 
 permissions:
   contents: write
@@ -365,8 +368,8 @@ jobs:
           ########### 往 chroot 里传变量 ---结束 ###########
 
           # 第一轮 chroot：基础包 + 系统配置
-          sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_server_1.sh
-          sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_run_server_1.sh
+          sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_server_armhf_1.sh
+          sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_run_server_armhf_1.sh
 
           # =====================================================================
           # 收尾

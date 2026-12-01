@@ -6,7 +6,10 @@ on:
     branches: [ master, main ]
     paths:
       - '.github/workflows/create_my_music_box.yaml'
-      - "patch/**"
+      - "patch/chroot_run_server_1.sh"
+      - "patch/chroot_run_1.sh"
+      - "patch/chroot_run_2.sh"
+      - "patch/chroot_run_3.sh"
 
 permissions:
   contents: write
