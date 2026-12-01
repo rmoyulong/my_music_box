@@ -47,19 +47,22 @@ jobs:
       - name: 检出仓库
         uses: actions/checkout@v4
 
-      - name: 安装交叉编译链、QEMU 模拟器与镜像处理依赖 (armhf)
+      - name: 安装依赖并获取 qemu-arm-static (armhf)
         run: |
             sudo apt-get update
             sudo apt-get install -y \
                 git build-essential gcc-arm-linux-gnueabihf \
                 bison flex libssl-dev device-tree-compiler \
                 python3 python3-dev swig bc u-boot-tools \
-                curl jq parted kpartx dosfstools e2fsprogs util-linux dos2unix \
-                qemu-user qemu-user-binfmt
-            # 安装后，先确认一下二进制文件到底在哪
-            echo "=== 查找 qemu arm 相关文件 ==="
-            ls -l /usr/bin/qemu-arm* 2>/dev/null || true
-            ls -l /usr/libexec/qemu-binfmt/ 2>/dev/null || true
+                curl jq parted kpartx dosfstools e2fsprogs util-linux dos2unix
+
+            # 直接从 multiarch 项目下载静态 armhf 二进制，放到 /usr/bin 下
+            sudo curl -L -o /usr/bin/qemu-arm-static \
+              https://github.com/multiarch/qemu-user-static/releases/latest/download/qemu-arm-static
+            sudo chmod +x /usr/bin/qemu-arm-static
+
+            # 验证文件存在且架构正确
+            file /usr/bin/qemu-arm-static
 
       - name: 下载适配的 Armbian 基础镜像 (rmoyulong OneCloud armhf)
         run: |
@@ -216,6 +219,7 @@ jobs:
 
           # 1. 放入 qemu-arm-static（armhf 必须用静态版）
           sudo cp /usr/libexec/qemu-binfmt/arm-binfmt-P /mnt/armbian_root/usr/bin/qemu-arm-static
+          ls -l /usr/libexec/qemu-binfmt/arm-binfmt-P || { echo "错误：未找到 arm-binfmt-P"; exit 1; }
           sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
 
           # 2. 挂载必要的伪文件系统
@@ -313,6 +317,7 @@ jobs:
 
           #放入 qemu-arm-static（armhf 必须用静态版）
           sudo cp /usr/libexec/qemu-binfmt/arm-binfmt-P /mnt/armbian_root/usr/bin/qemu-arm-static
+          ls -l /usr/libexec/qemu-binfmt/arm-binfmt-P || { echo "错误：未找到 arm-binfmt-P"; exit 1; }
           sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
           
           sudo mount -t proc /proc /mnt/armbian_root/proc
