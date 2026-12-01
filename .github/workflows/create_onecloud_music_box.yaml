@@ -60,12 +60,25 @@ jobs:
             sudo curl -L -o /usr/bin/qemu-arm-static \
               https://github.com/multiarch/qemu-user-static/releases/latest/download/qemu-arm-static
             sudo chmod +x /usr/bin/qemu-arm-static
-            
-            sudo update-binfmts --enable qemu-arm
 
             # 验证文件存在且架构正确
             file /usr/bin/qemu-arm-static            
             /usr/bin/qemu-arm-static --version
+            
+      - name: 手动注册 qemu-arm-static 到 binfmt_misc
+        run: |
+          # 确保 binfmt_misc 文件系统已挂载（通常 CI 环境已挂载，但保险起见）
+          sudo mount binfmt_misc -t binfmt_misc /proc/sys/fs/binfmt_misc 2>/dev/null || true
+
+          # 检查是否已经注册过，避免重复注册报错
+          if [ ! -e /proc/sys/fs/binfmt_misc/qemu-arm ]; then
+            # 直接写入注册信息。F 标志表示“固定二进制”，让内核从宿主机文件系统解析解释器，
+            # 这样即使在 chroot 内部（没有 qemu 文件）也能正常工作。
+            echo ':qemu-arm:M::\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:/usr/bin/qemu-arm-static:F' | sudo tee /proc/sys/fs/binfmt_misc/register > /dev/null
+          fi
+
+          # 验证注册状态
+          cat /proc/sys/fs/binfmt_misc/qemu-arm || { echo "错误：qemu-arm 注册失败"; exit 1; }            
             
 
       - name: 下载适配的 Armbian 基础镜像 (rmoyulong OneCloud armhf)
