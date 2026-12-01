@@ -2,7 +2,7 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 
-	source /tmp/patch/base64_heredoc.sh
+    source /tmp/patch/base64_heredoc.sh
 
 	apt update
 	apt-get install -y locales
@@ -10,13 +10,13 @@ export DEBIAN_FRONTEND=noninteractive
 	locale-gen zh_CN.UTF-8
 
 	# 关键修改：安装 LMS 前检查可用空间（至少 300MB）
-	AVAIL_KB=\$(df --output=avail / | tail -1)
-	if [ \"\$AVAIL_KB\" -lt 307200 ]; then
-	  echo \"错误：根分区可用空间不足 300MB（当前 \$((AVAIL_KB/1024))MB），无法安全安装 LMS\" >&2
+	AVAIL_KB=$(df --output=avail / | tail -1)
+	if [ "$AVAIL_KB" -lt 307200 ]; then
+	  echo "错误：根分区可用空间不足 300MB（当前 $((AVAIL_KB/1024))MB），无法安全安装 LMS" >&2
 	  df -h /
 	  exit 1
 	fi
-	echo \"根分区可用空间：\$((AVAIL_KB/1024))MB，满足安装要求\"
+	echo "根分区可用空间：$((AVAIL_KB/1024))MB，满足安装要求"
 
 	git clone https://github.com/rmoyulong/packages_lang_golang golang
 
@@ -39,9 +39,9 @@ export DEBIAN_FRONTEND=noninteractive
 	# 关键修改：先确认服务文件存在再 enable
 	if [ -f /lib/systemd/system/lyrionmusicserver.service ] || [ -f /usr/lib/systemd/system/lyrionmusicserver.service ]; then
 	  systemctl enable lyrionmusicserver
-	  echo \"lyrionmusicserver 服务已使能\"
+	  echo "lyrionmusicserver 服务已使能"
 	else
-	  echo \"错误：lyrionmusicserver.service 未找到，安装可能不完整\" >&2
+	  echo "错误：lyrionmusicserver.service 未找到，安装可能不完整" >&2
 	  exit 1
 	fi
 
