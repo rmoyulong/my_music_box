@@ -81,7 +81,7 @@ EOF
 #把zarm改成zstd压缩方式 /etc/default/armbian-zram-config
 read -r -d '' list_src_zarm <<'EOF' || true
             ENABLED=true
-            ZRAM_PERCENTAGE=320
+            ZRAM_PERCENTAGE=120
             MEM_LIMIT_PERCENTAGE=100
             ZRAM_MAX_DEVICES=4
             SWAP_ALGORITHM=zstd

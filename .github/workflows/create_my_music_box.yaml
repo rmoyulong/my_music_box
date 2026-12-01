@@ -6,6 +6,7 @@ on:
     branches: [ master, main ]
     paths:
       - '.github/workflows/create_my_music_box.yaml'
+      - "patch/**"
 
 permissions:
   contents: write
@@ -13,16 +14,12 @@ permissions:
 env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
   CURRENT_ROOTFS_UUID: "none"
-  music_box_type: "none"
-  sound_cards: 1
-  DTB_NAME: "none"
   TZ: Asia/Shanghai
 
 jobs:
   music_box_build:
     name: musicbox-${{ matrix.music_box_type }} 编译
     runs-on: ubuntu-latest
-    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
