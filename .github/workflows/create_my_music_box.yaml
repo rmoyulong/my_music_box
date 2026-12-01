@@ -326,6 +326,7 @@ jobs:
           rm -f base_armbian.img.gz ${{ matrix.IMAGE_NAME }}
           cd ..
           ls -lh "${OUT_NAME}"
+         sha256sum "${OUT_NAME}" > "${OUT_NAME}".sha256 )
 
       - name: 发布构建产物至 ${{ matrix.DEBIAN_NAME }} 标签
         uses: softprops/action-gh-release@v2
@@ -346,6 +347,7 @@ jobs:
             
           files: |
             *.img.gz
+            *.sha256
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
