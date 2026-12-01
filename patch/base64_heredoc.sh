@@ -85,14 +85,6 @@ deb http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-fir
 deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-firmware
 '
 
-CURRENT_ROOTFS_UUID=${{ env.CURRENT_ROOTFS_UUID }} 
-music_box_type=${{ env.music_box_type }}
-sound_cards=${{ env.sound_cards }}
-DTB_NAME=${{ env.DTB_NAME }}
-IMAGE_URL_NAME=${{ env.IMAGE_URL_NAME }}
-IMAGE_NAME=${{ env.IMAGE_NAME }}
-DEBIAN_NAME=${{ env.DEBIAN_NAME }}
-
 # banner  /etc/update-motd.d/95-cats-banner
 read -r -d '' list_src_banner <<'EOF' || true
 #!/bin/bash

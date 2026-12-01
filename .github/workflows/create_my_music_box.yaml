@@ -13,13 +13,6 @@ permissions:
 
 env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-  CURRENT_ROOTFS_UUID: "none"
-  music_box_type: "none"
-  sound_cards: "1"
-  DTB_NAME: "none"
-  IMAGE_URL_NAME: "none"
-  IMAGE_NAME: "none"
-  DEBIAN_NAME: "none"
   TZ: Asia/Shanghai
 
 jobs:
@@ -65,16 +58,6 @@ jobs:
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
-
-      - name: 转为ENV变量
-        run: |
-          #echo "CURRENT_ROOTFS_UUID=${{ matrix.CURRENT_ROOTFS_UUID }}" >> $GITHUB_ENV
-          echo "music_box_type=${{ matrix.music_box_type }}" >> $GITHUB_ENV
-          echo "sound_cards=${{ matrix.sound_cards }}" >> $GITHUB_ENV
-          echo "DTB_NAME=${{ matrix.DTB_NAME }}" >> $GITHUB_ENV
-          echo "IMAGE_URL_NAME=${{ matrix.IMAGE_URL_NAME }}" >> $GITHUB_ENV
-          echo "IMAGE_NAME=${{ matrix.IMAGE_NAME }}" >> $GITHUB_ENV
-          echo "DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}" >> $GITHUB_ENV
         
       - name: 安装交叉编译链、QEMU 模拟器与镜像处理依赖
         run: |
@@ -191,7 +174,7 @@ jobs:
           sudo cp -a "${{ github.workspace }}/patch/." /mnt/armbian_root/tmp/patch/
           
           echo "# <file system>      <mount point>  <type>  <options>            <dump> <pass>" > /mnt/armbian_root/tmp/patch/fstab
-          echo "UUID=${{ env.CURRENT_ROOTFS_UUID }}   /    ext4   defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1" >> /mnt/armbian_root/tmp/patch/fstab
+          echo "UUID=${CURRENT_ROOTFS_UUID}   /    ext4   defaults,noatime,nodiratime,commit=600,errors=remount-ro     0       1" >> /mnt/armbian_root/tmp/patch/fstab
           echo "LABEL=BOOT   /boot    vfat     defaults                                  0       2" >> /mnt/armbian_root/tmp/patch/fstab
           echo "tmpfs           /tmp            tmpfs   defaults,nosuid                  0       0" >> /mnt/armbian_root/tmp/patch/fstab
           echo "proc         /proc          proc    defaults                             0       0" >> /mnt/armbian_root/tmp/patch/fstab
@@ -220,6 +203,10 @@ jobs:
 
           # 3. 配置 DNS，否则 chroot 内 apt 无法解析域名
           sudo cp --dereference /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
+          
+          sound_cards=${{ matrix.sound_cards }}
+          DTB_NAME=${{ matrix.DTB_NAME }}
+          DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}
 
           # 第一轮 chroot：基础包 + 系统配置
           sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_1.sh
