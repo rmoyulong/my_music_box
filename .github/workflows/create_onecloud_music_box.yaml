@@ -311,7 +311,10 @@ jobs:
           fi
           sudo cp /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
 
-          sudo cp /usr/bin/qemu-arm-static /mnt/armbian_root/usr/bin/
+          #放入 qemu-arm-static（armhf 必须用静态版）
+          sudo cp /usr/libexec/qemu-binfmt/arm-binfmt-P /mnt/armbian_root/usr/bin/qemu-arm-static
+          sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
+          
           sudo mount -t proc /proc /mnt/armbian_root/proc
           sudo mount -t sysfs /sys /mnt/armbian_root/sys
           sudo mount -o bind /dev /mnt/armbian_root/dev
