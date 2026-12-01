@@ -187,6 +187,19 @@ devtmpfs        /dev           devtmpfs defaults                            0   
 192.168.31.60:/mnt/music/music  /mnt/NAS nfs nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.mount-timeout=15 0       0
 EOF
 
+# ---------- 写 /etc/fstab（SERVER版 挂载二个服务器硬盘）
+read -r -d '' list_src_fstab_server <<'EOF' || true
+UUID=${CURRENT_ROOTFS_UUID}   /     ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro    0       1
+LABEL=BOOT   /boot    vfat     defaults                                     0       2
+tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
+proc            /proc          proc    defaults                             0       0
+sysfs           /sys           sysfs   defaults                             0       0
+devtmpfs        /dev           devtmpfs defaults                            0       0
+UUID=c2230f1d-51a6-b742-8bb9-bf7e9a7d7e86 /mnt/music ext4 defaults          0       0
+UUID=E0EB722CB68F1642 /mnt/usb  extfat defaults                             0       0
+EOF
+
+
 #设置armbian启动config /mnt/armbian_boot/extlinux/extlinux.conf new
 read -r -d '' list_src_extlinux <<'EOF' || true
 LABEL Armbian

@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           # ---- 江苏视讯Q5 个人音乐盒子定制 ----
-          - music_box_type: 江苏视讯Q5（s905m nand 1G+8）
+          - music_box_type: 江苏视讯Q5音乐服务器（s905m nand 1G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxbb-p201.dtb"
             IMAGE_URL_NAME: "s905_trixie"
@@ -32,7 +32,7 @@ jobs:
             DEBIAN_NAME: "Jingsu-Q5"
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
-          - music_box_type: 北京视讯Q7（s905l nand 1G+8）
+          - music_box_type: 北京视讯Q7音乐服务器（s905l nand 1G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxl-s905x-p212.dtb"
             IMAGE_URL_NAME: "s905lb-r3300l_trixie"
@@ -40,7 +40,7 @@ jobs:
             DEBIAN_NAME: "Beijing-Q7"
             
           # ---- 斐讯N1 个人音乐盒子定制 ----
-          - music_box_type: 斐讯N1（s905D EMMC 2G+8）
+          - music_box_type: 斐讯N1音乐服务器（s905D EMMC 2G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
             IMAGE_URL_NAME: "s905d_trixie"
@@ -48,12 +48,28 @@ jobs:
             DEBIAN_NAME: "phicomm-N1"
  
           # ----  章鱼瑆球 个人音乐盒子定制 ----
-          - music_box_type: 章鱼瑆球（s912 EMMC 2G+8）
+          - music_box_type: 章鱼瑆球音乐服务器（s912 EMMC 2G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxm-octopus-planet.dtb"
             IMAGE_URL_NAME: "s912_trixie"
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
             DEBIAN_NAME: "Octopus-planet"
+            
+          # ---- 斐讯N1 普通Debian服务器 ----
+          - music_box_type: 斐讯N1 Debian 服务器（s905D EMMC 2G+8）
+            sound_cards: "1"
+            DTB_NAME: "default"
+            IMAGE_URL_NAME: "s905d_trixie"
+            IMAGE_NAME: "s905D_trixie_phicomm_N1_Server.img"
+            DEBIAN_NAME: "N1_SERVER"
+            
+          # ---- 章鱼瑆球 普通Debian服务器 ----
+          - music_box_type: 章鱼瑆球 Debian 服务器（s912 EMMC 2G+8）
+            sound_cards: "1"
+            DTB_NAME: "default"
+            IMAGE_URL_NAME: "s912_trixie"
+            IMAGE_NAME: "s912_trixie_Octopus_planet_Server.img"
+            DEBIAN_NAME: "Octopus-SERVER"
 
     steps:
       - name: 检出仓库
@@ -96,7 +112,7 @@ jobs:
           curl -L "$IMG_URL" -o base_armbian.img.gz
           gunzip -c base_armbian.img.gz > ${{ matrix.IMAGE_NAME }}
 
-      - name: 以armbian基础版本设置LMS、预装自编译高版本Squeezelite
+      - name: 对armbian基础版本扩容和校验与修复
         run: |
           set -e
           cd work_img
@@ -164,7 +180,20 @@ jobs:
           sudo resize2fs "${LOOP_DEV}p2"
 
           sync
-
+          
+          for ld in $(sudo losetup -j ${{ matrix.IMAGE_NAME }} | cut -d: -f1); do
+            sudo losetup -d "$ld" || true
+          done
+          
+      - name: 以armbian基础版本设置LMS、预装自编译高版本Squeezelite
+        if: matrix.DTB_NAME != "default"
+        run: |
+          set -e
+          cd work_img
+          echo "正在关联循环设备并准备安装和配置软件..."
+          LOOP_DEV=$(sudo losetup --find --show --partscan ${{ matrix.IMAGE_NAME }})
+          sudo partprobe "$LOOP_DEV" 2>/dev/null || true
+          sleep 1          
           # ================= 挂载 ROOT 分区并安装软件 =================
           echo "正在挂载 ROOT 分区并通过 QEMU chroot 预装 squeezelite..."
           sudo mkdir -p /mnt/armbian_root
@@ -283,6 +312,113 @@ jobs:
             sudo losetup -d "$ld" || true
           done
 
+      - name: 仅安装Debian服务器使用的软件
+        if: matrix.DTB_NAME == "default"
+        run: |
+          set -e
+          cd work_img
+
+          echo "正在关联循环设备并检查修复分区..."
+          LOOP_DEV=$(sudo losetup --find --show --partscan ${{ matrix.IMAGE_NAME }})
+          
+          # ================= 挂载 ROOT 分区并安装软件 =================
+          echo "正在挂载 ROOT 分区并通过 QEMU chroot 预装 squeezelite..."
+          sudo mkdir -p /mnt/armbian_root
+          sudo mount "${LOOP_DEV}p2" /mnt/armbian_root
+
+          sudo mkdir -p /mnt/armbian_root/tmp/patch
+          sudo cp -a "${{ github.workspace }}/patch/." /mnt/armbian_root/tmp/patch/
+
+          if [ -L /mnt/armbian_root/etc/resolv.conf ]; then
+            sudo mv /mnt/armbian_root/etc/resolv.conf /mnt/armbian_root/etc/resolv.conf.bak
+          elif [ -f /mnt/armbian_root/etc/resolv.conf ]; then
+            sudo cp -a /mnt/armbian_root/etc/resolv.conf /mnt/armbian_root/etc/resolv.conf.bak
+          fi
+          sudo cp /etc/resolv.conf /mnt/armbian_root/etc/resolv.conf
+
+          sudo cp /usr/bin/qemu-aarch64 /mnt/armbian_root/usr/bin/
+          sudo mount -t proc /proc /mnt/armbian_root/proc
+          sudo mount -t sysfs /sys /mnt/armbian_root/sys
+          sudo mount -o bind /dev /mnt/armbian_root/dev
+          sudo mount -o bind /dev/pts /mnt/armbian_root/dev/pts
+          
+          ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---开始########################
+          #base64_heredoc中的变量要在source前赋值#####
+          sound_cards=${{ matrix.sound_cards }}
+          DTB_NAME=${{ matrix.DTB_NAME }}
+          DEBIAN_NAME=${{ matrix.DEBIAN_NAME }}         
+          #heredoc 引用函数 base64_heredoc
+          source ${{ github.workspace }}/patch/base64_heredoc.sh
+          
+          #/etc/fstab
+          base64_heredoc list_src_fstab_server | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/fstab > /dev/null
+          cat /mnt/armbian_root/tmp/patch/fstab
+          
+          #/etc/hostname
+          base64_heredoc list_src_hostname | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hostname > /dev/null
+          #/etc/hosts
+          base64_heredoc list_src_hosts | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
+          
+          #/etc/resize.sh
+          base64_heredoc list_src_resize_sh noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
+          echo "amixer -c ${sound_cards} scontrols" > /mnt/armbian_root/tmp/patch/temp.sh
+          echo "amixer -c ${sound_cards} set Speaker 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
+          echo "amixer -c ${sound_cards} set PCM 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
+          echo "amixer -c ${sound_cards} set Master 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
+          echo "alsactl store" >> /mnt/armbian_root/tmp/patch/temp.sh
+          cat /mnt/armbian_root/tmp/patch/temp.sh >> /mnt/armbian_root/tmp/patch/resize.sh
+         
+          ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---结束########################           
+
+          # 第一轮 chroot：基础包 + 系统配置
+          sudo chmod +x /mnt/armbian_root/tmp/patch/chroot_run_server_1.sh
+          sudo chroot /mnt/armbian_root /bin/bash /tmp/patch/chroot_run_server_1.sh
+
+          # =====================================================================
+          # 收尾
+          # =====================================================================
+          echo "正在清理 chroot 环境..."
+          sudo sync
+          sleep 2
+
+          sudo umount /mnt/armbian_root/dev/pts 2>/dev/null || sudo umount -lf /mnt/armbian_root/dev/pts
+          sudo umount /mnt/armbian_root/dev      2>/dev/null || sudo umount -lf /mnt/armbian_root/dev
+          sudo umount /mnt/armbian_root/sys      2>/dev/null || sudo umount -lf /mnt/armbian_root/sys
+          sudo umount /mnt/armbian_root/proc     2>/dev/null || sudo umount -lf /mnt/armbian_root/proc
+
+          sudo rm -f /mnt/armbian_root/usr/bin/qemu-aarch64
+          sudo rm -f /mnt/armbian_root/etc/resolv.conf
+          if [ -e /mnt/armbian_root/etc/resolv.conf.bak ] || [ -L /mnt/armbian_root/etc/resolv.conf.bak ]; then
+            sudo mv /mnt/armbian_root/etc/resolv.conf.bak /mnt/armbian_root/etc/resolv.conf
+          fi
+          sudo rm -rf /mnt/armbian_root/tmp/patch
+
+          sudo sync
+          sleep 2
+
+          sudo mount -o remount,ro /mnt/armbian_root || true
+          sleep 1
+          sudo umount /mnt/armbian_root
+          sleep 2
+
+          echo "正在对 ROOT 分区做最终 e2fsck 修复..."
+          rc=0
+          sudo e2fsck -fy "${LOOP_DEV}p2" || rc=$?
+          if [ "${rc:-0}" -gt 2 ]; then
+            echo "最终 e2fsck 返回 ${rc}，文件系统仍有错" >&2
+            sudo losetup -d "$LOOP_DEV"
+            exit 1
+          fi
+
+          for ld in $(sudo losetup -j ${{ matrix.IMAGE_NAME }} | cut -d: -f1); do
+            sudo losetup -d "$ld" || true
+          done
+          
+      - name: 修改boot分区的extlinux/extlinux.conf和uEnv.txt配置
+        if: matrix.DTB_NAME != "default"
+        run: |
+          set -e
+          cd work_img
           #================================================================
           echo "正在关联循环设备并修改 boot 分区..."
           LOOP_DEV=$(sudo losetup --find --show --partscan ${{ matrix.IMAGE_NAME }})
@@ -319,6 +455,11 @@ jobs:
           sudo umount /mnt/armbian_boot
           sudo losetup -d "${LOOP_DEV}"
 
+      - name: 整理发布物
+        run: |
+          set -e
+          cd work_img
+          
           BUILD_DATE=$(date +%Y.%m.%d)
           OUT_NAME="Armbian_${BUILD_DATE}_${{ matrix.IMAGE_NAME }}.gz"
           echo "正在压缩生成最终镜像: $OUT_NAME..."
@@ -332,7 +473,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ matrix.DEBIAN_NAME }} 
-          name: Armbian ${{ matrix.DEBIAN_NAME }} - ${{ matrix.music_box_type }}音乐服务器
+          name: Armbian ${{ matrix.DEBIAN_NAME }} - ${{ matrix.music_box_type }}
           body: |
             ### 登录说明
             用户名: root
