@@ -88,12 +88,16 @@ export DEBIAN_FRONTEND=noninteractive
     mkdir -p /etc/systemd/system
     base64_heredoc list_src_resize_once | base64 -d | tee /etc/systemd/system/resize-once.service > /dev/null
     base64_heredoc list_src_resize_sh noecho | base64 -d | tee /etc/resize.sh > /dev/null
- 
+	cat /etc/resize.sh
+    sync
+	
     echo "amixer -c ${{ env.sound_cards }} scontrols" >> /etc/resize.sh
     echo "amixer -c ${{ env.sound_cards }} set Speaker 100%" >> /etc/resize.sh
     echo "amixer -c ${{ env.sound_cards }} set PCM 100%" >> /etc/resize.sh
     echo "amixer -c ${{ env.sound_cards }} set Master 100%" >> /etc/resize.sh
+	echo "alsactl store" >> /etc/resize.sh	
+    chmod +x /etc/resize.sh
+	
 	echo "显示第一次启动的脚本内容..."
 	cat /etc/resize.sh
-    chmod +x /etc/resize.sh
     #################建立启动后运行一次的脚本-结束################################################
