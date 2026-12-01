@@ -60,9 +60,13 @@ jobs:
             sudo curl -L -o /usr/bin/qemu-arm-static \
               https://github.com/multiarch/qemu-user-static/releases/latest/download/qemu-arm-static
             sudo chmod +x /usr/bin/qemu-arm-static
+            
+            sudo update-binfmts --enable qemu-arm
 
             # 验证文件存在且架构正确
-            file /usr/bin/qemu-arm-static
+            file /usr/bin/qemu-arm-static            
+            /usr/bin/qemu-arm-static --version
+            
 
       - name: 下载适配的 Armbian 基础镜像 (rmoyulong OneCloud armhf)
         run: |
@@ -221,6 +225,7 @@ jobs:
           sudo cp /usr/bin/qemu-arm-static /mnt/armbian_root/usr/bin/qemu-arm-static
           ls -l /usr/bin/qemu-arm-static || { echo "错误：未找到 qemu-arm-static"; exit 1; }
           sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
+          file /mnt/armbian_root/bin/bash
 
           # 2. 挂载必要的伪文件系统
           sudo mount -t proc proc /mnt/armbian_root/proc
@@ -319,6 +324,7 @@ jobs:
           sudo cp /usr/bin/qemu-arm-static /mnt/armbian_root/usr/bin/qemu-arm-static
           ls -l /usr/bin/qemu-arm-static || { echo "错误：未找到 qemu-arm-static"; exit 1; }
           sudo chmod +x /mnt/armbian_root/usr/bin/qemu-arm-static
+          file /mnt/armbian_root/bin/bash
           
           sudo mount -t proc /proc /mnt/armbian_root/proc
           sudo mount -t sysfs /sys /mnt/armbian_root/sys
