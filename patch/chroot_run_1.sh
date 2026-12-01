@@ -5,25 +5,25 @@ export DEBIAN_FRONTEND=noninteractive
     source /tmp/patch/base64_heredoc.sh
     mkdir -p /etc/apt
     # 第一轮 chroot 中，原来是这样：
-    #base64_heredoc list_src_apt | base64 -d | tee /etc/apt/sources.list > /dev/null
-    #改为
-    # 先彻底清掉基础镜像自带的源配置，避免 backports 等失效源残留
-    rm -f /etc/apt/sources.list.d/*.list
-    rm -f /etc/apt/sources.list.d/*.sources
-    base64_heredoc list_src_apt | base64 -d | tee /etc/apt/sources.list > /dev/null
+    base64_heredoc list_src_apt_trixie | base64 -d | tee /etc/apt/sources.list > /dev/null
+    #
+    #如果是bullseye先彻底清掉基础镜像自带的源配置，避免 backports 等失效源残留
+    #rm -f /etc/apt/sources.list.d/*.list
+    #rm -f /etc/apt/sources.list.d/*.sources
+    #base64_heredoc list_src_apt_bullseye | base64 -d | tee /etc/apt/sources.list > /dev/null
 
-    sed -i '/bullseye-backports/d' /etc/apt/sources.list
-    for f in /etc/apt/sources.list.d/*; do
-      [ -f "$f" ] && sed -i '/bullseye-backports/d' "$f"
-    done
+    #sed -i '/bullseye-backports/d' /etc/apt/sources.list
+    #for f in /etc/apt/sources.list.d/*; do
+      #[ -f "$f" ] && sed -i '/bullseye-backports/d' "$f"
+    #done
 
-    if grep -rq 'bullseye-backports' /etc/apt/ 2>/dev/null; then
-        echo "警告：仍存在 backports 源"
-        grep -rn 'bullseye-backports' /etc/apt/
-        exit 1
-    else
-        echo "backports 源已全部清除"
-    fi
+    #if grep -rq 'bullseye-backports' /etc/apt/ 2>/dev/null; then
+        #echo "警告：仍存在 backports 源"
+        #grep -rn 'bullseye-backports' /etc/apt/
+        #exit 1
+    #else
+        #echo "backports 源已全部清除"
+    #fi
 
     # 2. 更新索引
     apt-get update

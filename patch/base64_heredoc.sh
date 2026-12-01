@@ -60,7 +60,7 @@ base64_heredoc() {
 ##########################设置需要base64的字符串变量##############################
 
 # 阿里云 Debian 11 (bullseye) 存档源 /etc/apt/sources.list
-list_src_apt='
+list_src_apt_bullseye='
 deb http://mirrors.aliyun.com/debian-archive/debian bullseye main contrib non-free
 deb-src http://mirrors.aliyun.com/debian-archive/debian bullseye main contrib non-free
 
@@ -69,6 +69,20 @@ deb-src http://mirrors.aliyun.com/debian-archive/debian-security bullseye-securi
 
 deb http://mirrors.aliyun.com/debian-archive/debian bullseye-updates main contrib non-free
 deb-src http://mirrors.aliyun.com/debian-archive/debian bullseye-updates main contrib non-free
+'
+
+# 阿里云 Debian 13(trixie) 存档源 /etc/apt/sources.list
+list_src_apt_trixie='
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie main non-free-firmware
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie main non-free-firmware
+
+deb http://security.debian.org/debian-security trixie-security main non-free-firmware
+deb-src http://security.debian.org/debian-security trixie-security main non-free-firmware
+
+# trixie-updates, to get updates before a point release is made;
+# see https://www.debian.org/doc/manuals/debian-reference/ch02.en.html#_updates_and_backports
+deb http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-firmware
+deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-firmware
 '
 
 # banner  /etc/update-motd.d/95-cats-banner

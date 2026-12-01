@@ -114,7 +114,7 @@ jobs:
           curl -L "$IMG_URL" -o base_armbian.img.gz
           gunzip -c base_armbian.img.gz > ${{ matrix.IMAGE_NAME }}
 
-      - name: 注入 U-Boot、安装老armbian版本及配置低内存引导、预装 squeezelite
+      - name: 以armbian基础版本设置LMS、预装自编译高版本Squeezelite
         run: |
           set -e
           cd work_img
