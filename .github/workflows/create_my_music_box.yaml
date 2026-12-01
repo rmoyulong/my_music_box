@@ -68,6 +68,7 @@ jobs:
 
       - name: 转为ENV变量
         run: |
+          #echo "CURRENT_ROOTFS_UUID=${{ matrix.CURRENT_ROOTFS_UUID }}" >> $GITHUB_ENV
           echo "music_box_type=${{ matrix.music_box_type }}" >> $GITHUB_ENV
           echo "sound_cards=${{ matrix.sound_cards }}" >> $GITHUB_ENV
           echo "DTB_NAME=${{ matrix.DTB_NAME }}" >> $GITHUB_ENV

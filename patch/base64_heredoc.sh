@@ -85,6 +85,14 @@ deb http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-fir
 deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-firmware
 '
 
+CURRENT_ROOTFS_UUID=${{ env.CURRENT_ROOTFS_UUID }} 
+music_box_type=${{ env.music_box_type }}
+sound_cards=${{ env.sound_cards }}
+DTB_NAME=${{ env.DTB_NAME }}
+IMAGE_URL_NAME=${{ env.IMAGE_URL_NAME }}
+IMAGE_NAME=${{ env.IMAGE_NAME }}
+DEBIAN_NAME=${{ env.DEBIAN_NAME }}
+
 # banner  /etc/update-motd.d/95-cats-banner
 read -r -d '' list_src_banner <<'EOF' || true
 #!/bin/bash
@@ -178,7 +186,7 @@ EOF
 
 # ---------- 写 /etc/fstab（NFS v3 挂载 NAS 音乐目录）
 read -r -d '' list_src_fstab <<'EOF' || true
-UUID=${{ env.CURRENT_ROOTFS_UUID }}   /     ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro    0       1
+UUID=${CURRENT_ROOTFS_UUID}   /     ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro    0       1
 LABEL=BOOT   /boot    vfat     defaults                                     0       2
 tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
 proc            /proc          proc    defaults                             0       0
