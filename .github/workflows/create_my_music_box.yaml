@@ -27,49 +27,55 @@ jobs:
           - music_box_type: 江苏视讯Q5音乐服务器（s905m nand 1G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxbb-p201.dtb"
-            IMAGE_URL_NAME: "s905_trixie"
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
             DEBIAN_NAME: "Jingsu-Q5"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
+            IMAGE_URL_NAME: "s905_trixie"
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
           - music_box_type: 北京视讯Q7音乐服务器（s905l nand 1G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxl-s905x-p212.dtb"
-            IMAGE_URL_NAME: "s905lb-r3300l_trixie"
             IMAGE_NAME: "Q7_s905L_trixie_p212_LMS.img"
             DEBIAN_NAME: "Beijing-Q7"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
+            IMAGE_URL_NAME: "s905lb-r3300l_trixie"
             
           # ---- 斐讯N1 个人音乐盒子定制 ----
           - music_box_type: 斐讯N1音乐服务器（s905D EMMC 2G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
-            IMAGE_URL_NAME: "s905d_trixie"
             IMAGE_NAME: "N1_s905D_trixie_phicomm_LMS.img"
             DEBIAN_NAME: "phicomm-N1"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
+            IMAGE_URL_NAME: "s905d_trixie"
  
           # ----  章鱼瑆球 个人音乐盒子定制 ----
           - music_box_type: 章鱼瑆球音乐服务器（s912 EMMC 2G+8）
             sound_cards: "1"
             DTB_NAME: "meson-gxm-octopus-planet.dtb"
-            IMAGE_URL_NAME: "s912_trixie"
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
             DEBIAN_NAME: "Octopus-planet"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
+            IMAGE_URL_NAME: "s912_trixie"
             
           # ---- 斐讯N1 普通Debian服务器 ----
           - music_box_type: 斐讯N1 Debian 服务器（s905D EMMC 2G+8）
             sound_cards: "1"
             DTB_NAME: "default"
-            IMAGE_URL_NAME: "s905d_trixie"
             IMAGE_NAME: "s905D_trixie_phicomm_N1_Server.img"
             DEBIAN_NAME: "N1_SERVER"
+            IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=20"
+            IMAGE_URL_NAME: "s905d_trixie"
             
           # ---- 章鱼瑆球 普通Debian服务器 ----
           - music_box_type: 章鱼瑆球 Debian 服务器（s912 EMMC 2G+8）
             sound_cards: "1"
             DTB_NAME: "default"
-            IMAGE_URL_NAME: "s912_trixie"
             IMAGE_NAME: "s912_trixie_Octopus_planet_Server.img"
             DEBIAN_NAME: "Octopus-SERVER"
+            IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=20"
+            IMAGE_URL_NAME: "s912_trixie"
 
     steps:
       - name: 检出仓库
@@ -94,7 +100,7 @@ jobs:
           cd work_img
 
             #Fetch latest Armbian image URL from rmoyulong releases
-            IMG_URL=$(curl -sL "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2" \
+            IMG_URL=$(curl -sL "${{ matrix.IMG_URL_SETUP }}" \
               | jq -r '.[] 
                 | select(.tag_name | test("trixie"; "i")) 
                 | .assets[] 
