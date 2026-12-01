@@ -14,6 +14,12 @@ permissions:
 env:
   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
   CURRENT_ROOTFS_UUID: "none"
+  music_box_type: "none"
+  sound_cards: "1"
+  DTB_NAME: "none"
+  IMAGE_URL_NAME: "none"
+  IMAGE_NAME: "none"
+  DEBIAN_NAME: "none"
   TZ: Asia/Shanghai
 
 jobs:
@@ -26,7 +32,7 @@ jobs:
         include:
           # ---- 江苏视讯Q5 个人音乐盒子定制 ----
           - music_box_type: 江苏视讯Q5（s905m nand 1G+8）
-            sound_cards: 1
+            sound_cards: "1"
             DTB_NAME: "meson-gxbb-p201.dtb"
             IMAGE_URL_NAME: "s905_trixie"
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
@@ -34,7 +40,7 @@ jobs:
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
           - music_box_type: 北京视讯Q7（s905l nand 1G+8）
-            sound_cards: 1
+            sound_cards: "1"
             DTB_NAME: "meson-gxl-s905x-p212.dtb"
             IMAGE_URL_NAME: "s905lb-r3300l_trixie"
             IMAGE_NAME: "Q7_s905L_trixie_p212_LMS.img"
@@ -42,7 +48,7 @@ jobs:
             
           # ---- 斐讯N1 个人音乐盒子定制 ----
           - music_box_type: 斐讯N1（s905D EMMC 2G+8）
-            sound_cards: 1
+            sound_cards: "1"
             DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
             IMAGE_URL_NAME: "s905d_trixie"
             IMAGE_NAME: "N1_s905D_trixie_phicomm_LMS.img"
@@ -50,7 +56,7 @@ jobs:
  
           # ----  章鱼瑆球 个人音乐盒子定制 ----
           - music_box_type: 章鱼瑆球（s912 EMMC 2G+8）
-            sound_cards: 1
+            sound_cards: "1"
             DTB_NAME: "meson-gxm-octopus-planet.dtb"
             IMAGE_URL_NAME: "s912_trixie"
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
