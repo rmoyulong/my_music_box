@@ -159,7 +159,8 @@ EOF
 read -r -d '' list_src_squeezelite <<'EOF' || true
             SL_NAME="Squeezelite"
             SL_SOUNDCARD="hw:${sound_cards},0"
-            SB_EXTRA_ARGS="-D dop -p 85 -b 2048:4096"
+            #SB_EXTRA_ARGS="-D dop -p 85 -b 2048:4096"
+			SB_EXTRA_ARGS="-D dop -p 99 -b 4096:6892"
 EOF
 
 #设置squeezelite服务文件 /usr/lib/systemd/system/squeezelite.service 
@@ -171,7 +172,8 @@ Wants=network-online.target
 
 [Service]
 ExecStart=
-ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 -D dop -p 85 -b 2048:4096 -n Squeezelite
+#ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 -D dop -p 85 -b 2048:4096 -n Squeezelite
+ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 D dop -p 99 -b 4096:6892 -n Squeezelite
 
 [Install]
 WantedBy=multi-user.target
