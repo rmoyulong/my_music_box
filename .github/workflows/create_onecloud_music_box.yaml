@@ -234,7 +234,7 @@ jobs:
 
           #/etc/rc.local
           base64_heredoc list_src_rc_local | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/rc.local > /dev/null
-          sudo chmod +x /mnt/armbian_root/tmp/patch/rc.local
+          chmod 0644 /mnt/armbian_root/tmp/patch/rc.local
           
           #/etc/once.sh
           base64_heredoc list_src_once noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/once.sh > /dev/null
@@ -376,7 +376,7 @@ jobs:
           base64_heredoc list_src_hosts | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
 
           # /etc/resize.sh
-          base64_heredoc list_src_resize_sh noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
+          #base64_heredoc list_src_resize_sh noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
 
           ########### 往 chroot 里传变量 ---结束 ###########
 

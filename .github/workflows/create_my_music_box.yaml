@@ -381,7 +381,7 @@ jobs:
           base64_heredoc list_src_hosts | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
           
           #/etc/resize.sh
-          base64_heredoc list_src_resize_sh noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
+          #base64_heredoc list_src_resize_sh noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
          
           ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---结束########################           
 

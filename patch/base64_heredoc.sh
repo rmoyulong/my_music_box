@@ -183,8 +183,8 @@ ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 
 sleep 10
-systemctl daemon-reload
 mount -a
+systemctl daemon-reload
 sync
 
 echo "!/bin/bash
@@ -199,17 +199,16 @@ echo "!/bin/bash
 # bits.
 #
 # By default this script does nothing.
+
 sleep 10
-systemctl daemon-reload
 mount -a
+systemctl daemon-reload
 
 exit 0
 ">/etc/rc.local
 
 rm -rf /etc/once.sh
 sync
-
-reboot
 
 exit 0
 EOF
