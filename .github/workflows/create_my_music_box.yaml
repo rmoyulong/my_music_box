@@ -34,7 +34,7 @@ jobs:
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
             DEBIAN_NAME: "Jingsu-Q5"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
-            IMAGE_URL_NAME: "s905_trixie_6.18"
+            IMAGE_URL_NAME: "s905_trixie_6.18.*"
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
           - music_box_type: 北京视讯Q7音乐服务器（s905l nand 1G+8）
