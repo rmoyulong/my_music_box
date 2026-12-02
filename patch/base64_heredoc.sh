@@ -126,6 +126,7 @@ read -r -d '' list_src_resize_once <<'EOF' || true
 Description=One-time resize script
 After=local-fs.target			
 ConditionPathExists=/etc/resize.sh
+Wants=network-online.target
 			
 [Service]
 Type=oneshot
@@ -180,6 +181,8 @@ read -r -d '' list_src_once <<'EOF' || true
 #!/bin/bash
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
+
+sleep 10
 systemctl daemon-reload
 mount -a
 sync
@@ -196,6 +199,9 @@ echo "!/bin/bash
 # bits.
 #
 # By default this script does nothing.
+sleep 10
+systemctl daemon-reload
+mount -a
 
 exit 0
 ">/etc/rc.local
