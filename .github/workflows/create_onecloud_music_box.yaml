@@ -92,19 +92,25 @@ jobs:
           cd work_img
 
           # 目标：Armbian-unofficial_26.11.5_Onecloud_trixie_current_6.12.119.img.xz
-          # 规则：.img.xz 结尾，包含 Onecloud_trixie_current，排除 minimal 和 burn
-          IMG_URL=$(curl -sL "${{ matrix.IMG_URL_SETUP }}" \
-            | jq -r '.[]
-              | select(.tag_name | test("${{ matrix.TAGS_NAME }}"; "i"))
-              | .assets[]
-              | select(.name | test("\\.img\\.xz$"))
-              | select(.name | test("${{ matrix.IMAGE_URL_NAME }}"; "i"))
-              | select(.name | test("minimal"; "i") | not)
-              | select(.name | test("burn"; "i") | not)
-              | .browser_download_url' \
-            | head -n 1)
+            fetch_img_url() {
+              curl -sL \
+                -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                "$1" \
+              | jq -r --arg name "${{ matrix.IMAGE_URL_NAME }}" '
+                  if type != "array" then
+                    error("GitHub API 返回非数组: \(.)")
+                  else
+                    .[]
+                    | select(.tag_name | test("trixie"; "i"))
+                    | .assets[]
+                    | select(.name | test("Armbian_.*_amlogic_" + $name + "_.*\\.img\\.gz$"))
+                    | .browser_download_url
+                  end
+                ' \
+              | head -n 1
+            }
 
-          echo "匹配到的下载链接: $IMG_URL"
+          IMG_URL=$(fetch_img_url "${{ matrix.IMG_URL_SETUP }}")
           if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
             echo "错误：未能获取到合适的镜像下载链接！"
             exit 1

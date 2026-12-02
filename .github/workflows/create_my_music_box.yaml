@@ -74,7 +74,7 @@ jobs:
             DTB_NAME: "default"
             IMAGE_NAME: "s905D_trixie_phicomm_N1_Server.img"
             DEBIAN_NAME: "N1-SERVER"
-            IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=20"
+            IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=10"
             IMAGE_URL_NAME: "s905d_trixie_6.18.*"
             
           # ---- 章鱼瑆球 普通Debian服务器 ----
@@ -84,7 +84,7 @@ jobs:
             DTB_NAME: "default"
             IMAGE_NAME: "s912_trixie_Octopus_planet_Server.img"
             DEBIAN_NAME: "Octopus-SERVER"
-            IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=20"
+            IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=10"
             IMAGE_URL_NAME: "s912_trixie_6.18.*"
 
     steps:
@@ -109,14 +109,30 @@ jobs:
           mkdir -p work_img
           cd work_img
 
-            #Fetch latest Armbian image URL from rmoyulong releases
-            IMG_URL=$(curl -sL "${{ matrix.IMG_URL_SETUP }}" \
-              | jq -r '.[] 
-                | select(.tag_name | test("trixie"; "i")) 
-                | .assets[] 
-                | select(.name | test("Armbian_.*_amlogic_${{ matrix.IMAGE_URL_NAME }}_.*\\.img\\.gz$")) 
-                | .browser_download_url' \
-              | head -n 1)
+            fetch_img_url() {
+              curl -sL \
+                -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                "$1" \
+              | jq -r --arg name "${{ matrix.IMAGE_URL_NAME }}" '
+                  if type != "array" then
+                    error("GitHub API 返回非数组: \(.)")
+                  else
+                    .[]
+                    | select(.tag_name | test("trixie"; "i"))
+                    | .assets[]
+                    | select(.name | test("Armbian_.*_amlogic_" + $name + "_.*\\.img\\.gz$"))
+                    | .browser_download_url
+                  end
+                ' \
+              | head -n 1
+            }
+
+            IMG_URL=$(fetch_img_url "${{ matrix.IMG_URL_SETUP }}")
+
+            if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
+              echo "错误：未能获取到镜像下载链接"
+              exit 1
+            fi
 
           echo "匹配到的下载链接: $IMG_URL"
 
