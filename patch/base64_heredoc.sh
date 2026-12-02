@@ -139,7 +139,6 @@ EOF
 #对rootfs扩容的sh  /etc/resize.sh
 read -r -d '' list_src_resize_sh <<'EOF' || true
 #!/bin/bash
-set -uo pipefail
 [ -e /etc/sudo.conf ] && chown root:root /etc/sudo.conf
 [ -e /etc/sudoers ]   && chown root:root /etc/sudoers
 [ -d /etc/sudoers.d ] && chown -R root:root /etc/sudoers.d
@@ -165,27 +164,17 @@ EOF
 
 #/etc/rc.local
 read -r -d '' list_src_rc_local <<'EOF' || true
-#!/bin/sh -e
+#!/bin/sh
 #
 # rc.local
 #
-# This script is executed at the end of each multiuser runlevel.
-# Make sure that the script will "exit 0" on success or any other
-# value on error.
-#
-# In order to enable or disable this script just change the execution
-# bits.
-#
-# By default this script does nothing.
 
 amixer -c ${sound_cards} scontrols
-amixer -c ${sound_cards} set Speaker 100%
 amixer -c ${sound_cards} set PCM 100%
-amixer -c ${sound_cards} set Master 100%
+# 删除了不存在的 Speaker 和 Master
 alsactl store
 
 exit 0
-
 EOF
 
 #设置squeezelite服务文件 /usr/lib/systemd/system/squeezelite.service 
