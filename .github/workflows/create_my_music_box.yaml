@@ -59,7 +59,7 @@ jobs:
           # ----  章鱼瑆球 个人音乐盒子定制 ----
           - music_box_type: 章鱼瑆球音乐服务器（s912 EMMC 2G+8）
             sound_cards: "1"
-            CREATE_SERVER: true
+            CREATE_SERVER: false
             DTB_NAME: "meson-gxm-octopus-planet.dtb"
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
             DEBIAN_NAME: "Octopus-planet"
@@ -79,6 +79,7 @@ jobs:
           # ---- 章鱼瑆球 普通Debian服务器 ----
           - music_box_type: 章鱼瑆球 Debian 服务器（s912 EMMC 2G+8）
             sound_cards: "1"
+            CREATE_SERVER: true
             DTB_NAME: "default"
             IMAGE_NAME: "s912_trixie_Octopus_planet_Server.img"
             DEBIAN_NAME: "Octopus-SERVER"
