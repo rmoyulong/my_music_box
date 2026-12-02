@@ -251,7 +251,7 @@ Wants=network-online.target
 [Service]
 ExecStart=
 #ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 -D dop -p 85 -b 2048:4096 -n Squeezelite
-ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 D dop -p 99 -b 4096:6892 -n Squeezelite
+ExecStart=/usr/local/bin/squeezelite -o hw:${sound_cards},0 -D dop -p 99 -b 4096:6892 -n Squeezelite
 
 [Install]
 WantedBy=multi-user.target
