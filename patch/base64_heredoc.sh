@@ -202,6 +202,8 @@ exit 0
 rm -rf /etc/once.sh
 sync
 
+reboot
+
 exit 0
 EOF
 

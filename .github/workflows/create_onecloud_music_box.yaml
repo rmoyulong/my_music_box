@@ -444,6 +444,7 @@ jobs:
           tag_name: ${{ matrix.DEBIAN_NAME }}
           name: Armbian ${{ matrix.DEBIAN_NAME }} - ${{ matrix.music_box_type }}
           body: |
+            U盘第一次启动可能会重启一次把容量扩到最大，这是正常现象！如果没有起来，请拔掉电源重启！
             ### 登录说明
             用户名: root
             口令：  1234
