@@ -151,7 +151,8 @@ read -r -d '' list_src_resize_sh <<'EOF' || true
             systemctl disable resize-once.service 2>/dev/null
             rm -f /etc/systemd/system/resize-once.service
             rm -f /etc/resize.sh
-            systemctl daemon-reload
+            systemctl daemon-reload			
+			mount -a
 EOF
 
 #设置squeezelite的配置 /etc/default/squeezelite   #/lib/aarch64-linux-gnu/libc.so.6
