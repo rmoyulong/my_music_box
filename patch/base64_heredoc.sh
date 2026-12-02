@@ -122,45 +122,45 @@ EOF
 
 #建立启动后仅运行一次的脚本 /etc/systemd/system/resize-once.service
 read -r -d '' list_src_resize_once <<'EOF' || true
-            [Unit]
-            Description=One-time resize script
-            After=local-fs.target			
-            ConditionPathExists=/etc/resize.sh
+[Unit]
+Description=One-time resize script
+After=local-fs.target			
+ConditionPathExists=/etc/resize.sh
 			
-            [Service]
-            Type=oneshot
-            ExecStart=/etc/resize.sh
-            RemainAfterExit=no
+[Service]
+Type=oneshot
+ExecStart=/etc/resize.sh
+RemainAfterExit=no
 			
-            [Install]
-            WantedBy=multi-user.target
+[Install]
+WantedBy=multi-user.target
 EOF
 
 #对rootfs扩容的sh  /etc/resize.sh
 read -r -d '' list_src_resize_sh <<'EOF' || true
-            #!/bin/bash
-            set -uo pipefail
-            [ -e /etc/sudo.conf ] && chown root:root /etc/sudo.conf
-            [ -e /etc/sudoers ]   && chown root:root /etc/sudoers
-            [ -d /etc/sudoers.d ] && chown -R root:root /etc/sudoers.d
-            [ -e /usr/bin/sudo ]  && chown root:root /usr/bin/sudo
-            [ -e /usr/bin/sudo ]  && chmod 4755 /usr/bin/sudo
-            ROOT_PART=$(findmnt -n -o SOURCE /)
-            resize2fs "$ROOT_PART"
-            systemctl restart lyrionmusicserver 2>/dev/null
-            systemctl disable resize-once.service 2>/dev/null
-            rm -f /etc/systemd/system/resize-once.service
-            rm -f /etc/resize.sh
-            systemctl daemon-reload			
-			mount -a
+#!/bin/bash
+set -uo pipefail
+[ -e /etc/sudo.conf ] && chown root:root /etc/sudo.conf
+[ -e /etc/sudoers ]   && chown root:root /etc/sudoers
+[ -d /etc/sudoers.d ] && chown -R root:root /etc/sudoers.d
+[ -e /usr/bin/sudo ]  && chown root:root /usr/bin/sudo
+[ -e /usr/bin/sudo ]  && chmod 4755 /usr/bin/sudo
+ROOT_PART=$(findmnt -n -o SOURCE /)
+resize2fs "$ROOT_PART"
+systemctl restart lyrionmusicserver 2>/dev/null
+systemctl disable resize-once.service 2>/dev/null
+rm -f /etc/systemd/system/resize-once.service
+rm -f /etc/resize.sh
+systemctl daemon-reload			
+mount -a
 EOF
 
 #设置squeezelite的配置 /etc/default/squeezelite   #/lib/aarch64-linux-gnu/libc.so.6
 read -r -d '' list_src_squeezelite <<'EOF' || true
-            SL_NAME="Squeezelite"
-            SL_SOUNDCARD="hw:${sound_cards},0"
-            #SB_EXTRA_ARGS="-D dop -p 85 -b 2048:4096"
-			SB_EXTRA_ARGS="-D dop -p 99 -b 4096:6892"
+SL_NAME="Squeezelite"
+SL_SOUNDCARD="hw:${sound_cards},0"
+#SB_EXTRA_ARGS="-D dop -p 85 -b 2048:4096"
+SB_EXTRA_ARGS="-D dop -p 99 -b 4096:6892"
 EOF
 
 #/etc/rc.local
