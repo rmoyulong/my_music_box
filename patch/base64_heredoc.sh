@@ -139,11 +139,6 @@ EOF
 #对rootfs扩容的sh  /etc/resize.sh
 read -r -d '' list_src_resize_sh <<'EOF' || true
 #!/bin/bash
-[ -e /etc/sudo.conf ] && chown root:root /etc/sudo.conf
-[ -e /etc/sudoers ]   && chown root:root /etc/sudoers
-[ -d /etc/sudoers.d ] && chown -R root:root /etc/sudoers.d
-[ -e /usr/bin/sudo ]  && chown root:root /usr/bin/sudo
-[ -e /usr/bin/sudo ]  && chmod 4755 /usr/bin/sudo
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 systemctl restart lyrionmusicserver 2>/dev/null
@@ -173,6 +168,42 @@ amixer -c ${sound_cards} scontrols
 amixer -c ${sound_cards} set PCM 100%
 # 删除了不存在的 Speaker 和 Master
 alsactl store
+
+sh /etc/once.sh
+
+exit 0
+EOF
+
+#/etc/once.sh
+read -r -d '' list_src_once <<'EOF' || true
+#!/bin/bash
+ROOT_PART=$(findmnt -n -o SOURCE /)
+resize2fs "$ROOT_PART"
+
+echo "!/bin/bash
+#
+# rc.local
+#
+# This script is executed at the end of each multiuser runlevel.
+# Make sure that the script will "exit 0" on success or any other
+# value on error.
+#
+# In order to enable or disable this script just change the execution
+# bits.
+#
+# By default this script does nothing.
+amixer -c ${sound_cards} scontrols
+amixer -c ${sound_cards} set PCM 100%
+# 删除了不存在的 Speaker 和 Master
+alsactl store
+
+exit 0
+">/etc/rc.local
+
+systemctl daemon-reload
+mount -a
+rm -rf /etc/once.sh
+sync
 
 exit 0
 EOF
