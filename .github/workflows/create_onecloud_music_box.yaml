@@ -96,26 +96,33 @@ jobs:
               curl -sL \
                 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
                 "$1" \
-              | jq -r --arg name "${{ matrix.IMAGE_URL_NAME }}" '
+              | jq -r \
+                  --arg tag "${{ matrix.TAGS_NAME }}" \
+                  --arg name "${{ matrix.IMAGE_URL_NAME }}" '
                   if type != "array" then
-                    error("GitHub API 返回非数组: \(.)")
+                    empty
                   else
                     .[]
-                    | select(.tag_name | test("trixie"; "i"))
+                    | select(.tag_name | test($tag; "i"))
                     | .assets[]
-                    | select(.name | test("Armbian_.*_amlogic_" + $name + "_.*\\.img\\.gz$"))
+                    | select(.name | test("\\.img\\.xz$"))
+                    | select(.name | test($name; "i"))
+                    | select(.name | test("minimal"; "i") | not)
+                    | select(.name | test("burn"; "i") | not)
                     | .browser_download_url
                   end
                 ' \
               | head -n 1
             }
 
-          IMG_URL=$(fetch_img_url "${{ matrix.IMG_URL_SETUP }}")
-          if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
-            echo "错误：未能获取到合适的镜像下载链接！"
-            exit 1
-          fi
+            IMG_URL=$(fetch_img_url "${{ matrix.IMG_URL_SETUP }}")
 
+            if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
+              echo "错误：未能获取到镜像下载链接"
+              exit 1
+            fi
+
+          echo "匹配到的下载链接: $IMG_URL"
           curl -L "$IMG_URL" -o base_armbian.img.xz
           xz -d -c base_armbian.img.xz > ${{ matrix.IMAGE_NAME }}
 

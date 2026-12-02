@@ -126,20 +126,14 @@ jobs:
                 ' \
               | head -n 1
             }
-
-            IMG_URL=$(fetch_img_url "${{ matrix.IMG_URL_SETUP }}")
-
+             
             if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
               echo "错误：未能获取到镜像下载链接"
               exit 1
             fi
-
+            
+          IMG_URL=$(fetch_img_url "${{ matrix.IMG_URL_SETUP }}")
           echo "匹配到的下载链接: $IMG_URL"
-
-          if [ -z "$IMG_URL" ] || [ "$IMG_URL" = "null" ]; then
-            echo "错误：未能获取到 Armbian 基础镜像下载链接！"
-            exit 1
-          fi
 
           curl -L "$IMG_URL" -o base_armbian.img.gz
           gunzip -c base_armbian.img.gz > ${{ matrix.IMAGE_NAME }}
