@@ -29,6 +29,7 @@ jobs:
           # ---- 江苏视讯Q5 个人音乐盒子定制 ----
           - music_box_type: 江苏视讯Q5音乐服务器（s905m nand 1G+8）
             sound_cards: "1"
+            CREATE_SERVER: false
             DTB_NAME: "meson-gxbb-p201.dtb"
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
             DEBIAN_NAME: "Jingsu-Q5"
@@ -38,6 +39,7 @@ jobs:
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
           - music_box_type: 北京视讯Q7音乐服务器（s905l nand 1G+8）
             sound_cards: "1"
+            CREATE_SERVER: false
             DTB_NAME: "meson-gxl-s905x-p212.dtb"
             IMAGE_NAME: "Q7_s905L_trixie_p212_LMS.img"
             DEBIAN_NAME: "Beijing-Q7"
@@ -47,6 +49,7 @@ jobs:
           # ---- 斐讯N1 个人音乐盒子定制 ----
           - music_box_type: 斐讯N1音乐服务器（s905D EMMC 2G+8）
             sound_cards: "1"
+            CREATE_SERVER: false
             DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
             IMAGE_NAME: "N1_s905D_trixie_phicomm_LMS.img"
             DEBIAN_NAME: "phicomm-N1"
@@ -56,6 +59,7 @@ jobs:
           # ----  章鱼瑆球 个人音乐盒子定制 ----
           - music_box_type: 章鱼瑆球音乐服务器（s912 EMMC 2G+8）
             sound_cards: "1"
+            CREATE_SERVER: true
             DTB_NAME: "meson-gxm-octopus-planet.dtb"
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
             DEBIAN_NAME: "Octopus-planet"
@@ -65,9 +69,10 @@ jobs:
           # ---- 斐讯N1 普通Debian服务器 ----
           - music_box_type: 斐讯N1 Debian 服务器（s905D EMMC 2G+8）
             sound_cards: "1"
+            CREATE_SERVER: true
             DTB_NAME: "default"
             IMAGE_NAME: "s905D_trixie_phicomm_N1_Server.img"
-            DEBIAN_NAME: "N1_SERVER"
+            DEBIAN_NAME: "N1-SERVER"
             IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=20"
             IMAGE_URL_NAME: "s905d_trixie"
             
@@ -195,7 +200,7 @@ jobs:
           done
           
       - name: 以armbian基础版本设置LMS、预装自编译高版本Squeezelite
-        if: matrix.DTB_NAME != 'default'
+        if: matrix.CREATE_SERVER == false
         run: |
           set -e
           cd work_img
@@ -322,7 +327,7 @@ jobs:
           done
 
       - name: 仅安装Debian服务器使用的软件
-        if: matrix.DTB_NAME == 'default'
+        if: matrix.CREATE_SERVER == true
         run: |
           set -e
           cd work_img
