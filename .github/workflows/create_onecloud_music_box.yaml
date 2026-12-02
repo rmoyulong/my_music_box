@@ -232,14 +232,11 @@ jobs:
           # /etc/hosts
           base64_heredoc list_src_hosts | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
 
-          # /etc/resize.sh
+          #/etc/resize.sh
           base64_heredoc list_src_resize_sh noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
-          echo "amixer -c ${sound_cards} scontrols" > /mnt/armbian_root/tmp/patch/temp.sh
-          echo "amixer -c ${sound_cards} set Speaker 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
-          echo "amixer -c ${sound_cards} set PCM 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
-          echo "amixer -c ${sound_cards} set Master 100%" >> /mnt/armbian_root/tmp/patch/temp.sh
-          echo "alsactl store" >> /mnt/armbian_root/tmp/patch/temp.sh
-          cat /mnt/armbian_root/tmp/patch/temp.sh >> /mnt/armbian_root/tmp/patch/resize.sh
+
+          #/etc/rc.local
+          base64_heredoc list_src_rc_local | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/rc.local > /dev/null
 
           # /usr/lib/systemd/system/squeezelite.service
           base64_heredoc list_src_squeezelite_service | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/squeezelite.service > /dev/null

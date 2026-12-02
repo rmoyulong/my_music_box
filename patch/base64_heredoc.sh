@@ -163,6 +163,31 @@ read -r -d '' list_src_squeezelite <<'EOF' || true
 			SB_EXTRA_ARGS="-D dop -p 99 -b 4096:6892"
 EOF
 
+#/etc/rc.local
+read -r -d '' list_src_rc_local <<'EOF' || true
+#!/bin/sh -e
+#
+# rc.local
+#
+# This script is executed at the end of each multiuser runlevel.
+# Make sure that the script will "exit 0" on success or any other
+# value on error.
+#
+# In order to enable or disable this script just change the execution
+# bits.
+#
+# By default this script does nothing.
+
+amixer -c ${sound_cards} scontrols
+amixer -c ${sound_cards} set Speaker 100%
+amixer -c ${sound_cards} set PCM 100%
+amixer -c ${sound_cards} set Master 100%
+alsactl store
+
+exit 0
+
+EOF
+
 #设置squeezelite服务文件 /usr/lib/systemd/system/squeezelite.service 
 read -r -d '' list_src_squeezelite_service <<'EOF' || true
 [Unit]

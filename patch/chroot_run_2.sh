@@ -71,4 +71,7 @@ export DEBIAN_FRONTEND=noninteractive
 	cat /etc/hosts
 
 	cp /tmp/patch/fstab /etc/fstab
-	cat /etc/fstab	
+	cat /etc/fstab
+
+	cp /tmp/patch/rc.local /etc/rc.local
+	cat /etc/rc.local
