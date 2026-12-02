@@ -179,6 +179,9 @@ read -r -d '' list_src_once <<'EOF' || true
 #!/bin/bash
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
+systemctl daemon-reload
+mount -a
+sync
 
 echo "!/bin/bash
 #
@@ -192,16 +195,10 @@ echo "!/bin/bash
 # bits.
 #
 # By default this script does nothing.
-amixer -c ${sound_cards} scontrols
-amixer -c ${sound_cards} set PCM 100%
-# 删除了不存在的 Speaker 和 Master
-alsactl store
 
 exit 0
 ">/etc/rc.local
 
-systemctl daemon-reload
-mount -a
 rm -rf /etc/once.sh
 sync
 

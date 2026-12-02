@@ -72,9 +72,3 @@ export DEBIAN_FRONTEND=noninteractive
 
 	cp /tmp/patch/fstab /etc/fstab
 	cat /etc/fstab
-
-	cp /tmp/patch/rc.local /etc/rc.local
-	cat /etc/rc.local
-	
-	cp /tmp/patch/once.sh /etc/once.sh
-	cat /etc/once.sh	
