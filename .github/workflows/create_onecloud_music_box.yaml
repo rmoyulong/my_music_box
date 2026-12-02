@@ -133,7 +133,7 @@ jobs:
 
           ############### 给 p2 扩容（增大到 800M）开始 ######################################
           IMG=${{ matrix.IMAGE_NAME }}
-          GROW_MB=800          # 关键修改：从 200 提高到 600，确保 LMS 安装有足够空间
+          GROW_MB=800          # 关键修改：从 200 提高到 800，确保 LMS 安装有足够空间
           ALIGN_MB=20
 
           P2_START_SECTOR=$(parted -ms "$IMG" unit s print | awk -F: '$1=="2"{gsub(/s/,"",$2); print $2}')
