@@ -224,7 +224,7 @@ jobs:
           source ${{ github.workspace }}/patch/base64_heredoc.sh
 
           # /etc/fstab
-          base64_heredoc list_src_fstab | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/fstab > /dev/null
+          base64_heredoc list_src_fstab_onecloud | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/fstab > /dev/null
           cat /mnt/armbian_root/tmp/patch/fstab
 
           # /etc/hostname
@@ -368,7 +368,7 @@ jobs:
           source ${{ github.workspace }}/patch/base64_heredoc.sh
 
           # /etc/fstab
-          base64_heredoc list_src_fstab_server | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/fstab > /dev/null
+          base64_heredoc list_src_fstab_onecloud_server | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/fstab > /dev/null
           cat /mnt/armbian_root/tmp/patch/fstab
 
           # /etc/hostname

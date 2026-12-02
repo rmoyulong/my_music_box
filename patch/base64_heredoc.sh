@@ -203,6 +203,32 @@ UUID=E0EB722CB68F1642 /mnt/usb ntfs defaults,nofail,x-systemd.device-timeout=5  
 #UUID=E0EB722CB68F1642 /mnt/usb ntfs defaults,nofail,x-systemd.device-timeout=5,uid=1000,gid=1000,umask=022 0   0
 EOF
 
+# ---------- 写 /etc/fstab（NFS v3 挂载 NAS 音乐目录）
+read -r -d '' list_src_fstab_onecloud <<'EOF' || true
+LABEL=armbi_root   /     ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro    0       1
+LABEL=armbi_boot   /boot    vfat     defaults                                     0       2
+tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
+proc            /proc          proc    defaults                             0       0
+sysfs           /sys           sysfs   defaults                             0       0
+devtmpfs        /dev           devtmpfs defaults                            0       0
+192.168.31.60:/mnt/music/music  /mnt/NAS nfs nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.mount-timeout=15 0       0
+EOF
+
+# ---------- 写 /etc/fstab（SERVER版 挂载二个服务器硬盘）
+read -r -d '' list_src_fstab_onecloud_server <<'EOF' || true
+LABEL=armbi_root   /     ext4  defaults,noatime,nodiratime,commit=600,errors=remount-ro    0       1
+LABEL=armbi_boot   /boot    vfat     defaults                                     0       2
+tmpfs           /tmp            tmpfs   defaults,nosuid                     0       0
+proc            /proc          proc    defaults                             0       0
+sysfs           /sys           sysfs   defaults                             0       0
+devtmpfs        /dev           devtmpfs defaults                            0       0
+#加上nofail 意思是不插这个移动硬盘也没有问题会直接跳过 不写的话就会系统启动就会卡住
+UUID=c2230f1d-51a6-b742-8bb9-bf7e9a7d7e86 /mnt/music ext4 defaults,nofail,x-systemd.device-timeout=5   0       0
+UUID=E0EB722CB68F1642 /mnt/usb ntfs defaults,nofail,x-systemd.device-timeout=5                         0       0
+#NTFS 分区在 Linux 下挂载，默认只有 root 能读写。如果你希望普通用户（比如你的登录账号）也能读写 /mnt/usb，可以在 defaults 后面加上权限选项
+#这里的 uid=1000,gid=1000 通常对应你系统里第一个普通用户。你可以用 id 命令确认自己的 uid/gid。如果不需要普通用户写入，保持上面不带权限选项的版本也可以
+#UUID=E0EB722CB68F1642 /mnt/usb ntfs defaults,nofail,x-systemd.device-timeout=5,uid=1000,gid=1000,umask=022 0   0
+EOF
 
 #设置armbian启动config /mnt/armbian_boot/extlinux/extlinux.conf new
 read -r -d '' list_src_extlinux <<'EOF' || true
