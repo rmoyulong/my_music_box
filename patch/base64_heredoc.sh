@@ -240,7 +240,7 @@ tmpfs           /tmp            tmpfs   defaults,nosuid                     0   
 proc            /proc          proc    defaults                             0       0
 sysfs           /sys           sysfs   defaults                             0       0
 devtmpfs        /dev           devtmpfs defaults                            0       0
-192.168.31.60:/mnt/music/music  /mnt/NAS nfs nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.mount-timeout=15 0       0
+192.168.31.60:/mnt/music/music  /mnt/NAS nfs defaults,nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0       0
 EOF
 ###########################仅仅onecloud使用-结束#####################################################3
 
