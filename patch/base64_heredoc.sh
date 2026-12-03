@@ -88,7 +88,6 @@ deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free
 # banner  /etc/update-motd.d/95-cats-banner
 read -r -d '' list_src_banner <<'EOF' || true
 #!/bin/bash
-set -o pipefail
 cat /etc/cats_banner
 EOF
 
@@ -152,6 +151,8 @@ systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
 rm -f /etc/resize.sh
 sync
+
+exit 0
 EOF
 
 #对rootfs扩容的sh 模板2 公版 /etc/resize.sh
@@ -171,9 +172,10 @@ rm -f /etc/systemd/system/resize-once.service
 systemctl daemon-reload
 mount -a
 
-#rm -f /etc/resize.sh
+rm -f /etc/resize.sh
 sync
-#reboot
+
+exit 0
 EOF
 
 #设置squeezelite的配置 /etc/default/squeezelite  
@@ -219,6 +221,8 @@ sed -i '\|sh /etc/once.sh|d' /etc/rc.local
 
 rm -rf /etc/once.sh
 sync
+
+exit 0
 EOF
 
 # ---------- 写 /etc/fstab（SERVER版 挂载二个服务器硬盘）
