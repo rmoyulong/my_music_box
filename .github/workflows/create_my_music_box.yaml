@@ -495,17 +495,18 @@ jobs:
           tag_name: ${{ matrix.DEBIAN_NAME }} 
           name: Armbian ${{ matrix.DEBIAN_NAME }} - ${{ matrix.music_box_type }}
           body: |
+            写盘后第一次启动会重启一次把容量扩到最大，这是正常现象！如果没有起来，请拔掉电源重启！
             ### 登录说明
             用户名: root
             口令：  1234
-            
+
             ### 卡刷说明 (Debian/Linux)
             ```bash
             zcat Armbian_*.img.gz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
             ```
             ### Windows 卡刷说明
             使用Rufus写盘
-            
+            写盘后第一次启动会重启一次把容量扩到最大，这是正常现象！如果没有起来，请拔掉电源重启！
           files: |
             *.img.gz
             *.sha256
