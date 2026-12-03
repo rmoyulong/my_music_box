@@ -234,7 +234,7 @@ jobs:
 
           #/etc/rc.local 初次启动玩客云专用 废弃
           #base64_heredoc list_src_rc_local | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/rc.local > /dev/null
-          #chmod 0644 /mnt/armbian_root/tmp/patch/rc.local
+          #sudo chmod +x /mnt/armbian_root/tmp/patch/rc.local
           
           #/etc/once.sh 初次启动玩客云专用 废弃
           #base64_heredoc list_src_once noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/once.sh > /dev/null

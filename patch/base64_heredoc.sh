@@ -143,9 +143,6 @@ sleep 5
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 
-systemctl daemon-reload			
-mount -a
-
 systemctl restart lyrionmusicserver 2>/dev/null
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
@@ -169,8 +166,6 @@ systemctl restart lyrionmusicserver 2>/dev/null
 # 只运行一次：禁用并删除自身 unit
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
-systemctl daemon-reload
-mount -a
 
 rm -f /etc/resize.sh
 sync
@@ -209,10 +204,6 @@ read -r -d '' list_src_once <<'EOF' || true
 #!/bin/bash
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
-
-sleep 5
-systemctl daemon-reload
-mount -a
 
 #执行完删除/etc/rc.local中的sh /etc/once.sh
 sed -i '\|sh /etc/once.sh|d' /etc/rc.local
