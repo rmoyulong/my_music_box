@@ -19,7 +19,9 @@ export DEBIAN_FRONTEND=noninteractive
 	echo "根分区可用空间：$((AVAIL_KB/1024))MB，满足安装要求"
 
 	git clone https://github.com/rmoyulong/packages_lang_golang golang
-
+	cp -a ./golang/lms_arm.deb /tmp/lms_arm.deb
+    rm -rf ./golang
+	
 	rm -rf /var/lib/squeezeboxserver /var/log/squeezeboxserver
 	mkdir -p /var/lib/squeezeboxserver/prefs
 	mkdir -p /var/lib/squeezeboxserver/cache
@@ -29,7 +31,7 @@ export DEBIAN_FRONTEND=noninteractive
 	apt-get install -y libio-socket-ssl-perl libcrypt-openssl-rsa-perl
 
 	# 再安装 LMS
-	dpkg -i ./golang/lms_arm.deb
+	dpkg -i ./tmp/lms_arm.deb
 	apt-get --fix-broken install -y
 
 	#设置自编高版本squeezelite的服务
@@ -46,8 +48,6 @@ export DEBIAN_FRONTEND=noninteractive
 	  echo "错误：lyrionmusicserver.service 未找到，安装可能不完整" >&2
 	  exit 1
 	fi
-
-	rm -rf ./golang
 	
 	#当前版本使用/etc/fstab挂载的nfs服务，下面的设置disable
 	#启用mount_music.service服务
