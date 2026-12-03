@@ -87,6 +87,7 @@ export DEBIAN_FRONTEND=noninteractive
     #################建立启动后运行一次的脚本-开始################################################
     mkdir -p /etc/systemd/system
     base64_heredoc list_src_resize_once | base64 -d | tee /etc/systemd/system/resize-once.service > /dev/null
+	systemctl enable resize-once.service
     #扩容脚本
 	cp /tmp/patch/resize.sh /etc/resize.sh
     chmod +x /etc/resize.sh

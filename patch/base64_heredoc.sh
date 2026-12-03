@@ -120,7 +120,7 @@ read -r -d '' list_src_zram_opt <<'EOF' || true
             vm.page-cluster=0
 EOF
 
-#建立启动后仅运行一次的脚本 /etc/systemd/system/resize-once.service
+#建立启动后仅运行一次的脚本 公版 /etc/systemd/system/resize-once.service
 read -r -d '' list_src_resize_once <<'EOF' || true
 [Unit]
 Description=One-time resize script
@@ -137,7 +137,7 @@ RemainAfterExit=no
 WantedBy=multi-user.target
 EOF
 
-#对rootfs扩容的sh 模板1  /etc/resize.sh
+#对rootfs扩容的sh 模板1 公版 /etc/resize.sh
 read -r -d '' list_src_resize <<'EOF' || true
 #!/bin/bash
 sleep 5
@@ -151,7 +151,7 @@ sudo systemctl daemon-reload
 sudo mount -a
 EOF
 
-#对rootfs扩容的sh 模板2  /etc/resize.sh
+#对rootfs扩容的sh 模板2 公版 /etc/resize.sh
 read -r -d '' list_src_resize_sh <<'EOF' || true
 #!/bin/bash
 sleep 5
