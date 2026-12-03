@@ -124,7 +124,7 @@ EOF
 read -r -d '' list_src_resize_once <<'EOF' || true
 [Unit]
 Description=One-time resize script
-After=local-fs.target			
+After=local-fs.target network-online.target	
 ConditionPathExists=/etc/resize.sh
 Wants=network-online.target
 			
@@ -137,20 +137,37 @@ RemainAfterExit=no
 WantedBy=multi-user.target
 EOF
 
-#对rootfs扩容的sh  /etc/resize.sh
-read -r -d '' list_src_resize_sh <<'EOF' || true
+#对rootfs扩容的sh 模板1  /etc/resize.sh
+read -r -d '' list_src_resize <<'EOF' || true
 #!/bin/bash
+sleep 5
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 systemctl restart lyrionmusicserver 2>/dev/null
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
 rm -f /etc/resize.sh
-systemctl daemon-reload			
-mount -a
+sudo systemctl daemon-reload			
+sudo mount -a
 EOF
 
-#设置squeezelite的配置 /etc/default/squeezelite   #/lib/aarch64-linux-gnu/libc.so.6
+#对rootfs扩容的sh 模板2  /etc/resize.sh
+read -r -d '' list_src_resize_sh <<'EOF' || true
+#!/bin/bash
+sleep 5
+amixer -c ${sound_cards} scontrols
+amixer -c ${sound_cards} set PCM 100%
+# 删除了不存在的 Speaker 和 Master
+alsactl store
+systemctl restart lyrionmusicserver 2>/dev/null
+systemctl disable resize-once.service 2>/dev/null
+rm -f /etc/systemd/system/resize-once.service
+rm -f /etc/resize.sh
+sudo systemctl daemon-reload			
+sudo mount -a
+EOF
+
+#设置squeezelite的配置 /etc/default/squeezelite  
 read -r -d '' list_src_squeezelite <<'EOF' || true
 SL_NAME="Squeezelite"
 SL_SOUNDCARD="hw:${sound_cards},0"
@@ -182,34 +199,18 @@ read -r -d '' list_src_once <<'EOF' || true
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 
-sleep 10
-systemctl daemon-reload
-mount -a
+sleep 5
+sudo systemctl daemon-reload
+sudo mount -a
 sync
 
-echo "!/bin/bash
-#
-# rc.local
-#
-# This script is executed at the end of each multiuser runlevel.
-# Make sure that the script will "exit 0" on success or any other
-# value on error.
-#
-# In order to enable or disable this script just change the execution
-# bits.
-#
-# By default this script does nothing.
-
-systemctl daemon-reload
-mount -a
-
-exit 0
-">/etc/rc.local
-chmod 644 /etc/rc.local
+#执行完删除/etc/rc.local中的sh /etc/once.sh
+sed -i '\|sh /etc/once.sh|d' /etc/rc.local
+#下面这只会删除“行首可选空白 + sh /etc/once.sh + 行尾可选空白”的行，注释行（以 # 开头）不会被误删。
+#sed -i '\|^[[:space:]]*sh /etc/once.sh[[:space:]]*$|d' /etc/rc.local
 
 rm -rf /etc/once.sh
 sync
-
 exit 0
 EOF
 
