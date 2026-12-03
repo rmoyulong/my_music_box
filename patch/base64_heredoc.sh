@@ -170,6 +170,8 @@ systemctl daemon-reload
 mount -a
 
 rm -f /etc/resize.sh
+sync
+reboot
 EOF
 
 #设置squeezelite的配置 /etc/default/squeezelite  
@@ -216,6 +218,7 @@ sed -i '\|sh /etc/once.sh|d' /etc/rc.local
 
 rm -rf /etc/once.sh
 sync
+reboot
 
 exit 0
 EOF
