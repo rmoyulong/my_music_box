@@ -143,12 +143,15 @@ read -r -d '' list_src_resize <<'EOF' || true
 sleep 5
 ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
+
+systemctl daemon-reload			
+mount -a
+
 systemctl restart lyrionmusicserver 2>/dev/null
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
 rm -f /etc/resize.sh
-systemctl daemon-reload			
-mount -a
+sync
 EOF
 
 #对rootfs扩容的sh 模板2 公版 /etc/resize.sh
@@ -166,12 +169,11 @@ systemctl restart lyrionmusicserver 2>/dev/null
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
 systemctl daemon-reload
-
 mount -a
 
-rm -f /etc/resize.sh
+#rm -f /etc/resize.sh
 sync
-reboot
+#reboot
 EOF
 
 #设置squeezelite的配置 /etc/default/squeezelite  
@@ -209,7 +211,6 @@ resize2fs "$ROOT_PART"
 sleep 5
 systemctl daemon-reload
 mount -a
-sync
 
 #执行完删除/etc/rc.local中的sh /etc/once.sh
 sed -i '\|sh /etc/once.sh|d' /etc/rc.local
@@ -218,9 +219,6 @@ sed -i '\|sh /etc/once.sh|d' /etc/rc.local
 
 rm -rf /etc/once.sh
 sync
-reboot
-
-exit 0
 EOF
 
 # ---------- 写 /etc/fstab（SERVER版 挂载二个服务器硬盘）
