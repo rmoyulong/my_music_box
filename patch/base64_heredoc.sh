@@ -124,15 +124,15 @@ EOF
 read -r -d '' list_src_resize_once <<'EOF' || true
 [Unit]
 Description=One-time resize script
-After=local-fs.target network-online.target	
-ConditionPathExists=/etc/resize.sh
+After=local-fs.target network-online.target
 Wants=network-online.target
-			
+ConditionPathExists=/etc/resize.sh
+
 [Service]
 Type=oneshot
 ExecStart=/etc/resize.sh
 RemainAfterExit=no
-			
+
 [Install]
 WantedBy=multi-user.target
 EOF
@@ -147,8 +147,8 @@ systemctl restart lyrionmusicserver 2>/dev/null
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
 rm -f /etc/resize.sh
-sudo systemctl daemon-reload			
-sudo mount -a
+systemctl daemon-reload			
+mount -a
 EOF
 
 #对rootfs扩容的sh 模板2 公版 /etc/resize.sh
@@ -159,12 +159,17 @@ amixer -c ${sound_cards} scontrols
 amixer -c ${sound_cards} set PCM 100%
 # 删除了不存在的 Speaker 和 Master
 alsactl store
+
 systemctl restart lyrionmusicserver 2>/dev/null
+
+# 只运行一次：禁用并删除自身 unit
 systemctl disable resize-once.service 2>/dev/null
 rm -f /etc/systemd/system/resize-once.service
+systemctl daemon-reload
+
+mount -a
+
 rm -f /etc/resize.sh
-sudo systemctl daemon-reload			
-sudo mount -a
 EOF
 
 #设置squeezelite的配置 /etc/default/squeezelite  
@@ -200,8 +205,8 @@ ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 
 sleep 5
-sudo systemctl daemon-reload
-sudo mount -a
+systemctl daemon-reload
+mount -a
 sync
 
 #执行完删除/etc/rc.local中的sh /etc/once.sh
@@ -211,6 +216,7 @@ sed -i '\|sh /etc/once.sh|d' /etc/rc.local
 
 rm -rf /etc/once.sh
 sync
+
 exit 0
 EOF
 
