@@ -33,7 +33,7 @@ jobs:
             CREATE_SERVER: false
             IMAGE_NAME: "onecloud_music.img"
             DEBIAN_NAME: "onecloud-music"
-            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/OneCloud_armbian/releases?per_page=20"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/OneCloud_armbian/releases?per_page=50"
             IMAGE_URL_NAME: "Onecloud_trixie_current"
             TAGS_NAME: "2026.11.30_19.17.19"
 
@@ -43,7 +43,7 @@ jobs:
             CREATE_SERVER: true
             IMAGE_NAME: "onecloud_Server.img"
             DEBIAN_NAME: "onecloud-SERVER"
-            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/Template/releases?per_page=20"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/Template/releases?per_page=50"
             IMAGE_URL_NAME: "Onecloud_trixie_current"
             TAGS_NAME: "2026.11.30_18.21.29"
 
