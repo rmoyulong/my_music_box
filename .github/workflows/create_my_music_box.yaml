@@ -35,7 +35,7 @@ jobs:
             #DTB_NAME: "meson-gxbb-p201.dtb"
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
             DEBIAN_NAME: "Jingsu-Q5"
-            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=20"
             IMAGE_URL_NAME: "s905_trixie_6.18.*"
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
