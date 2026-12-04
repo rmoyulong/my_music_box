@@ -478,9 +478,9 @@ jobs:
           cd work_img
           
           BUILD_DATE=$(date +%Y.%m.%d)
-          OUT_NAME="Armbian_${BUILD_DATE}_${{ matrix.IMAGE_NAME }}.gz"
+          OUT_NAME="Armbian_${BUILD_DATE}_${{ matrix.IMAGE_NAME }}.xz"
           echo "正在压缩生成最终镜像: $OUT_NAME..."
-          gzip -c ${{ matrix.IMAGE_NAME }} > "../${OUT_NAME}"
+          xz -c ${{ matrix.IMAGE_NAME }} > "../${OUT_NAME}"
           rm -f base_armbian.img.gz ${{ matrix.IMAGE_NAME }}
           cd ..
           ls -lh "${OUT_NAME}"
@@ -499,13 +499,13 @@ jobs:
 
             ### 卡刷说明 (Debian/Linux)
             ```bash
-            zcat Armbian_*.img.gz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
+            zcat Armbian_*.img.xz | sudo dd of=/dev/sda bs=4M status=progress conv=fsync
             ```
             ### Windows 卡刷说明
             使用Rufus写盘
             写盘后第一次启动会重启一次把容量扩到最大，这是正常现象！如果没有起来，请拔掉电源重启！
           files: |
-            *.img.gz
+            *.img.xz
             *.sha256
           prerelease: false
         env:
