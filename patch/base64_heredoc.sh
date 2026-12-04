@@ -119,7 +119,7 @@ read -r -d '' list_src_zram_opt <<'EOF' || true
             vm.page-cluster=0
 EOF
 
-#建立启动后仅运行一次的脚本 公版 /etc/systemd/system/resize-once.service
+#建立启动后仅运行一次脚本的服务service单元 公版 /etc/systemd/system/resize-once.service
 read -r -d '' list_src_resize_once <<'EOF' || true
 [Unit]
 Description=One-time resize script
@@ -136,7 +136,7 @@ RemainAfterExit=no
 WantedBy=multi-user.target
 EOF
 
-#对rootfs扩容的sh 模板1 公版 /etc/resize.sh
+#对rootfs扩容的sh 模板1 公版 /etc/resize.sh  放弃
 read -r -d '' list_src_resize <<'EOF' || true
 #!/bin/bash
 sleep 5
@@ -206,9 +206,18 @@ ROOT_PART=$(findmnt -n -o SOURCE /)
 resize2fs "$ROOT_PART"
 
 #执行完删除/etc/rc.local中的sh /etc/once.sh
-sed -i '\|sh /etc/once.sh|d' /etc/rc.local
+#sed -i '\|sh /etc/once.sh|d' /etc/rc.local
 #下面这只会删除“行首可选空白 + sh /etc/once.sh + 行尾可选空白”的行，注释行（以 # 开头）不会被误删。
 #sed -i '\|^[[:space:]]*sh /etc/once.sh[[:space:]]*$|d' /etc/rc.local
+
+echo "
+#!/bin/sh
+#
+# rc.local
+#
+
+exit 0
+">/etc/rc.local
 
 rm -rf /etc/once.sh
 sync
@@ -240,7 +249,7 @@ tmpfs           /tmp            tmpfs   defaults,nosuid                     0   
 proc            /proc          proc    defaults                             0       0
 sysfs           /sys           sysfs   defaults                             0       0
 devtmpfs        /dev           devtmpfs defaults                            0       0
-192.168.31.60:/mnt/music/music  /mnt/NAS nfs defaults,nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0       0
+#192.168.31.60:/mnt/music/music  /mnt/NAS nfs defaults,nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0       0
 EOF
 ###########################仅仅onecloud使用-结束#####################################################3
 
@@ -268,7 +277,7 @@ tmpfs           /tmp            tmpfs   defaults,nosuid                     0   
 proc            /proc          proc    defaults                             0       0
 sysfs           /sys           sysfs   defaults                             0       0
 devtmpfs        /dev           devtmpfs defaults                            0       0
-192.168.31.60:/mnt/music/music  /mnt/NAS nfs defaults,nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0       0
+#192.168.31.60:/mnt/music/music  /mnt/NAS nfs defaults,nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0       0
 EOF
 
 # ---------- 写 /etc/fstab（SERVER版 挂载二个服务器硬盘）
@@ -313,7 +322,7 @@ FDT=/dtb/amlogic/${DTB_NAME}
 APPEND=root=UUID=${ROOT_UUID} rootflags=data=writeback rw rootwait rootfstype=ext4 console=ttyAML0,115200n8 console=tty0 no_console_suspend consoleblank=0 fsck.fix=yes fsck.repair=yes net.ifnames=0 max_loop=128 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory swapaccount=1 plymouth.enable=0
 EOF
 
-#自动挂载/mnt/NAS音乐文件mount服务  /etc/systemd/system/mnt-NAS.mount  #高级版用 bullseye版本放弃
+#自动挂载/mnt/NAS音乐文件mount服务  /etc/systemd/system/mnt-NAS.mount cifs #高级版用 bullseye版本放弃
 read -r -d '' list_src_mount_NAS <<'EOF' || true
 [Unit]
 Description=GIFS mount for NAS music
@@ -359,7 +368,7 @@ read -r -d '' list_src_mount_music  <<'EOF' || true
 
 # 等待 NAS 可达并挂载，最多重试 10 次，每次间隔 3 秒
 for i in $(seq 1 10); do
-    if mount -t cifs -o soft,guest,iocharset=utf8,vers=3.0,uid=0,gid=0,file_mode=0644,dir_mode=0755,rsize=1048576,wsize=1048576,cache=loose //192.168.31.60/share_music/music /mnt/NAS; then
+    if mount -t nfs -o nfsvers=3,proto=tcp,nolock,soft,timeo=100,retrans=2,_netdev,noatime,nofail 192.168.31.60:/mnt/music/music /mnt/NAS; then
         echo "NAS mounted successfully on attempt $i"
         break
     fi
@@ -372,16 +381,6 @@ if ! mountpoint -q /mnt/NAS; then
     echo "ERROR: /mnt/NAS is not mounted, skipping audio setup"
     exit 1
 fi
-
-# 音频设置（仅挂载成功后才执行）
-amixer -c ${sound_cards} scontrols
-amixer -c ${sound_cards}  set Speaker 100%
-amixer -c ${sound_cards}  set PCM 100%
-amixer -c ${sound_cards}  set Master 100%
-alsactl store
-
-systemctl stop squeezelite.service
-systemctl start squeezelite.service
 
 exit 0
 

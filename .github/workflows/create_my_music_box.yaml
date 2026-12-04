@@ -31,7 +31,8 @@ jobs:
           - music_box_type: 江苏视讯Q5音乐服务器（s905m nand 1G+8）
             sound_cards: "1"
             CREATE_SERVER: false
-            DTB_NAME: "meson-gxbb-p201.dtb"
+            DTB_NAME: "default"
+            #DTB_NAME: "meson-gxbb-p201.dtb"
             IMAGE_NAME: "Q5_s905_trixie_p201_LMS.img"
             DEBIAN_NAME: "Jingsu-Q5"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
@@ -41,7 +42,8 @@ jobs:
           - music_box_type: 北京视讯Q7音乐服务器（s905l nand 1G+8）
             sound_cards: "1"
             CREATE_SERVER: false
-            DTB_NAME: "meson-gxl-s905x-p212.dtb"
+            DTB_NAME: "default"
+            #DTB_NAME: "meson-gxl-s905x-p212.dtb"
             IMAGE_NAME: "Q7_s905L_trixie_p212_LMS.img"
             DEBIAN_NAME: "Beijing-Q7"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
@@ -51,7 +53,8 @@ jobs:
           - music_box_type: 斐讯N1音乐服务器（s905D EMMC 2G+8）
             sound_cards: "1"
             CREATE_SERVER: false
-            DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
+            DTB_NAME: "default"
+            #DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
             IMAGE_NAME: "N1_s905D_trixie_phicomm_LMS.img"
             DEBIAN_NAME: "phicomm-N1"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
@@ -61,7 +64,8 @@ jobs:
           - music_box_type: 章鱼瑆球音乐服务器（s912 EMMC 2G+8）
             sound_cards: "1"
             CREATE_SERVER: false
-            DTB_NAME: "meson-gxm-octopus-planet.dtb"
+            DTB_NAME: "default"
+            #DTB_NAME: "meson-gxm-octopus-planet.dtb"
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
             DEBIAN_NAME: "Octopus-planet"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=2"
@@ -72,6 +76,7 @@ jobs:
             sound_cards: "1"
             CREATE_SERVER: true
             DTB_NAME: "default"
+            #DTB_NAME: "meson-gxl-s905d-phicomm-n1.dtb"
             IMAGE_NAME: "s905D_trixie_phicomm_N1_Server.img"
             DEBIAN_NAME: "N1-SERVER"
             IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=10"
@@ -82,6 +87,7 @@ jobs:
             sound_cards: "1"
             CREATE_SERVER: true
             DTB_NAME: "default"
+            #DTB_NAME: "meson-gxm-octopus-planet.dtb"
             IMAGE_NAME: "s912_trixie_Octopus_planet_Server.img"
             DEBIAN_NAME: "Octopus-SERVER"
             IMG_URL_SETUP: "https://api.github.com/repos/ophub/amlogic-s9xxx-armbian/releases?per_page=10"
@@ -244,9 +250,6 @@ jobs:
           base64_heredoc list_src_hostname | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hostname > /dev/null
           #/etc/hosts
           base64_heredoc list_src_hosts | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
-
-          #/etc/resize.sh 公版模版一 废弃
-          #base64_heredoc list_src_resize noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
           
           #/etc/resize.sh 公版模版二
           base64_heredoc list_src_resize_sh | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null 
@@ -381,12 +384,6 @@ jobs:
           base64_heredoc list_src_hostname | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hostname > /dev/null
           #/etc/hosts
           base64_heredoc list_src_hosts | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/hosts > /dev/null
- 
-          #/etc/resize.sh
-          #base64_heredoc list_src_resize noecho | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
-          
-          #/etc/resize.sh
-          #base64_heredoc list_src_resize_sh | base64 -d | sudo tee /mnt/armbian_root/tmp/patch/resize.sh > /dev/null
          
           ###########需要往chroot里传变量的另类实现--生成文件到/mnt/armbian_root/tmp/patch/里面 ---结束########################           
 

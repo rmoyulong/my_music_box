@@ -49,18 +49,17 @@ export DEBIAN_FRONTEND=noninteractive
 	  exit 1
 	fi
 	
-	#当前版本使用/etc/fstab挂载的nfs服务，下面的设置disable
+	#使用mount_music.service服务单元和/etc/mount_music.sh挂载nfs服务
 	#启用mount_music.service服务
-	#base64_heredoc list_src_mount_service | base64 -d | tee /usr/lib/systemd/system/mount_music.service > /dev/null
-	#systemctl enable mount_music.service
-	#systemctl enable NetworkManager-wait-online.service
-	#cat /usr/lib/systemd/system/mount_music.service
+	base64_heredoc list_src_mount_service | base64 -d | tee /usr/lib/systemd/system/mount_music.service > /dev/null
+	systemctl enable mount_music.service
+	systemctl enable NetworkManager-wait-online.service
+	cat /usr/lib/systemd/system/mount_music.service
 	
-	#放置/etc/mount_music.sh  有执行代码的 用printf 不能用base64_heredoc
-	#base64_heredoc list_src_mount_music raw noecho | base64 -d | tee /etc/mount_music.sh > /dev/null
-	#printf '%s\n' "$list_src_mount_music" > /etc/mount_music.sh
-	#chmod +x /etc/mount_music.sh
-	#cat /etc/mount_music.sh
+	#放置/etc/mount_music.sh
+	base64_heredoc list_src_mount_music raw noecho | base64 -d | tee /etc/mount_music.sh > /dev/null
+	chmod +x /etc/mount_music.sh
+	cat /etc/mount_music.sh
 	
 	#/etc/hostname
 	cp /tmp/patch/hostname /etc/hostname
