@@ -33,9 +33,9 @@ jobs:
             CREATE_SERVER: false
             IMAGE_NAME: "onecloud_music.img"
             DEBIAN_NAME: "onecloud-music"
-            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/OneCloud_armbian/releases?per_page=50"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/hi3798mv100/releases?per_page=50"
             IMAGE_URL_NAME: "Onecloud_trixie_current"
-            TAGS_NAME: "2026.11.30_19.17.19"
+            TAGS_NAME: "7.4_2026.12.07_00.45.27"
 
           # ---- 玩客云 普通Debian服务器 ----
           - music_box_type: 玩客云 Debian 服务器（s805 EMMC 1G+8）
@@ -43,9 +43,9 @@ jobs:
             CREATE_SERVER: true
             IMAGE_NAME: "onecloud_Server.img"
             DEBIAN_NAME: "onecloud-SERVER"
-            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/Template/releases?per_page=50"
+            IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/hi3798mv100/releases?per_page=50"
             IMAGE_URL_NAME: "Onecloud_trixie_current"
-            TAGS_NAME: "2026.11.30_18.21.29"
+            TAGS_NAME: "7.4_2026.12.07_00.45.27"
 
     steps:
       - name: 检出仓库
@@ -91,7 +91,7 @@ jobs:
           mkdir -p work_img
           cd work_img
 
-          # 目标：Armbian-unofficial_26.11.5_Onecloud_trixie_current_6.12.119.img.xz
+          # 目标：Armbian-unofficial_26.11.6_Onecloud_trixie_current_7.4.0-rc5.img.xz
             fetch_img_url() {
               curl -sL \
                 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
