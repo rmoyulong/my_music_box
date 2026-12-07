@@ -37,6 +37,7 @@ jobs:
             DEBIAN_NAME: "Jingsu-Q5"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50"
             IMAGE_URL_NAME: "s905_trixie_6.18.*"
+            TAGS_NAME: "Armbian_trixie_arm64_server_2026.12"
             
           # ---- 北京视讯Q7 个人音乐盒子定制 ----
           - music_box_type: 北京视讯Q7音乐服务器（s905l nand 1G+8）
@@ -48,6 +49,7 @@ jobs:
             DEBIAN_NAME: "Beijing-Q7"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50"
             IMAGE_URL_NAME: "s905lb-r3300l_trixie_6.18.*"
+            TAGS_NAME: "Armbian_trixie_arm64_server_2026.12"
             
           # ---- 斐讯N1 个人音乐盒子定制 ----
           - music_box_type: 斐讯N1音乐服务器（s905D EMMC 2G+8）
@@ -59,6 +61,7 @@ jobs:
             DEBIAN_NAME: "phicomm-N1"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50"
             IMAGE_URL_NAME: "s905d_trixie_6.18.*"
+            TAGS_NAME: "Armbian_trixie_arm64_server_2026.12"
  
           # ----  章鱼瑆球 个人音乐盒子定制 ----
           - music_box_type: 章鱼瑆球音乐服务器（s912 EMMC 2G+8）
@@ -69,7 +72,8 @@ jobs:
             IMAGE_NAME: "Octopus_s912_trixie_planet_LMS.img"
             DEBIAN_NAME: "Octopus-planet"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50"
-            IMAGE_URL_NAME: "s912_trixie_6.18.*"
+            IMAGE_URL_NAME: "s912_trixie_6.18.*"            
+            TAGS_NAME: "Armbian_trixie_arm64_server_2026.12"
             
           # ---- 斐讯N1 普通Debian服务器 ----
           - music_box_type: 斐讯N1 Debian 服务器（s905D EMMC 2G+8）
@@ -81,6 +85,7 @@ jobs:
             DEBIAN_NAME: "N1-SERVER"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50"
             IMAGE_URL_NAME: "s905d_trixie_6.18.*"
+            TAGS_NAME: "Armbian_trixie_arm64_server_2026.12"
             
           # ---- 章鱼瑆球 普通Debian服务器 ----
           - music_box_type: 章鱼瑆球 Debian 服务器（s912 EMMC 2G+8）
@@ -92,6 +97,7 @@ jobs:
             DEBIAN_NAME: "Octopus-SERVER"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/amlogic-s9xxx-armbian/releases?per_page=50"
             IMAGE_URL_NAME: "s912_trixie_6.18.*"
+            TAGS_NAME: "Armbian_trixie_arm64_server_2026.12"
 
     steps:
       - name: 检出仓库
@@ -119,12 +125,14 @@ jobs:
               curl -sL \
                 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
                 "$1" \
-              | jq -r --arg name "${{ matrix.IMAGE_URL_NAME }}" '
+              | jq -r \
+                  --arg tag "${{ matrix.TAGS_NAME }}" \
+                  --arg name "${{ matrix.IMAGE_URL_NAME }}" '
                   if type != "array" then
                     error("GitHub API 返回非数组: \(.)")
                   else
                     .[]
-                    | select(.tag_name | test("trixie"; "i"))
+                    | select(.tag_name | test($tag; "i"))
                     | .assets[]
                     | select(.name | test("Armbian_.*_amlogic_" + $name + "_.*\\.img\\.gz$"))
                     | .browser_download_url

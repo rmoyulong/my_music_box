@@ -35,7 +35,7 @@ jobs:
             DEBIAN_NAME: "onecloud-music"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/hi3798mv100/releases?per_page=50"
             IMAGE_URL_NAME: "Onecloud_trixie_current"
-            TAGS_NAME: "7.4_2026.12.07_00.45.27"
+            TAGS_NAME: "7.3_2026.12.06_23.03.21"
 
           # ---- 玩客云 普通Debian服务器 ----
           - music_box_type: 玩客云 Debian 服务器（s805 EMMC 1G+8）
@@ -45,7 +45,7 @@ jobs:
             DEBIAN_NAME: "onecloud-SERVER"
             IMG_URL_SETUP: "https://api.github.com/repos/rmoyulong/hi3798mv100/releases?per_page=50"
             IMAGE_URL_NAME: "Onecloud_trixie_current"
-            TAGS_NAME: "7.4_2026.12.07_00.45.27"
+            TAGS_NAME: "7.3_2026.12.06_23.03.21"
 
     steps:
       - name: 检出仓库

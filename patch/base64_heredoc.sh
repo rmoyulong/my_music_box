@@ -158,6 +158,9 @@ read -r -d '' list_src_resize_sh <<'EOF' || true
 sleep 5
 amixer -c ${sound_cards} scontrols
 amixer -c ${sound_cards} set PCM 100%
+#只一次运行，可以加上，因为可能有不同的声卡
+amixer -c ${sound_cards} set Speaker 100%
+amixer -c ${sound_cards} set Master 100%
 # 删除了不存在的 Speaker 和 Master
 alsactl store
 
@@ -178,7 +181,8 @@ read -r -d '' list_src_squeezelite <<'EOF' || true
 SL_NAME="Squeezelite"
 SL_SOUNDCARD="hw:${sound_cards},0"
 #SB_EXTRA_ARGS="-D dop -p 85 -b 2048:4096"
-SB_EXTRA_ARGS="-D dop -p 99 -b 4096:6892"
+#SB_EXTRA_ARGS="-D dop -p 99 -b 4096:6892"
+SB_EXTRA_ARGS="-D dop -r 48000 -a 120:4 -p 99 -b 4096:6892"
 EOF
 
 ###########################仅仅onecloud使用-开始#########################################################
@@ -191,6 +195,8 @@ read -r -d '' list_src_rc_local <<'EOF' || true
 
 amixer -c ${sound_cards} scontrols
 amixer -c ${sound_cards} set PCM 100%
+#amixer -c ${sound_cards} set Speaker 100%
+#amixer -c ${sound_cards} set Master 100%
 # 删除了不存在的 Speaker 和 Master
 alsactl store
 
