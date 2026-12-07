@@ -84,11 +84,18 @@ deb-src http://security.debian.org/debian-security trixie-security main non-free
 deb http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-firmware
 deb-src http://mirrors.tuna.tsinghua.edu.cn/debian/ trixie-updates main non-free-firmware
 '
-
+#lms server banner
 # banner  /etc/update-motd.d/95-cats-banner
 read -r -d '' list_src_banner <<'EOF' || true
 #!/bin/bash
 cat /etc/cats_banner
+EOF
+
+#debian server banner
+# banner  /etc/update-motd.d/95-armserver-banner
+read -r -d '' list_src_arm_banner <<'EOF' || true
+#!/bin/bash
+cat /etc/arm_banner
 EOF
 
 #把zarm改成zstd压缩方式 /etc/default/armbian-zram-config

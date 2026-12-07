@@ -52,6 +52,11 @@ export DEBIAN_FRONTEND=noninteractive
     #################### 必要的设置开始 ######################
     mkdir -p /mnt/{aliyundrive,boot,rootfs,music,sd,usb,NAS}
 
+	mkdir -p /etc/update-motd.d
+    cp /tmp/patch/arm_banner /etc/arm_banner
+    base64_heredoc list_src_arm_banner | base64 -d | tee /etc/update-motd.d/95-armserver-banner > /dev/null
+    chmod +x /etc/update-motd.d/95-armserver-banner
+
     rm -rf /etc/localtime
     ln -s /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
 
