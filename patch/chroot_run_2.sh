@@ -18,9 +18,11 @@ export DEBIAN_FRONTEND=noninteractive
 	fi
 	echo "根分区可用空间：$((AVAIL_KB/1024))MB，满足安装要求"
 
-	git clone https://github.com/rmoyulong/packages_lang_golang golang
-	cp -a ./golang/lms_arm.deb /tmp/lms_arm.deb
-    rm -rf ./golang
+	#git clone https://github.com/rmoyulong/packages_lang_golang golang
+	#cp -a ./golang/lms_arm.deb /tmp/lms_arm.deb
+    #rm -rf ./golang
+	curl -fsSL -o lms_arm.deb \
+          https://github.com/rmoyulong/packages_lang_golang/raw/refs/heads/24.x/lms_arm.deb
 	
 	rm -rf /var/lib/squeezeboxserver /var/log/squeezeboxserver
 	mkdir -p /var/lib/squeezeboxserver/prefs
@@ -28,10 +30,10 @@ export DEBIAN_FRONTEND=noninteractive
 	mkdir -p /var/log/squeezeboxserver
 
 	# 先安装 LMS 所需的 Perl 依赖
-	apt-get install -y libio-socket-ssl-perl libcrypt-openssl-rsa-perl
+	apt-get install -y libio-socket-ssl-perl libcrypt-openssl-rsa-perl curl
 
 	# 再安装 LMS
-	dpkg -i ./tmp/lms_arm.deb
+	dpkg -i ./lms_arm.deb
 	apt-get --fix-broken install -y
 
 	#设置自编高版本squeezelite的服务
